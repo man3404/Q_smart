@@ -1,0 +1,29 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "qsmart-bdc56",
+          "appId": "1:456584414187:android:6a890e0df32db370cbcfae",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "qsmart-bdc56",
+          "configurations": {
+            "android": "1:456584414187:android:6a890e0df32db370cbcfae",
+            "ios": "1:456584414187:ios:dee3439b1c3b4668cbcfae",
+            "macos": "1:456584414187:ios:dee3439b1c3b4668cbcfae",
+            "web": "1:456584414187:web:c7994c24ad63a5fdcbcfae",
+            "windows": "1:456584414187:web:c2e0d470d4984740cbcfae"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  }
+}

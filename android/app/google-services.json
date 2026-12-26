@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "456584414187",
+    "project_id": "qsmart-bdc56",
+    "storage_bucket": "qsmart-bdc56.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:456584414187:android:6a890e0df32db370cbcfae",
+        "android_client_info": {
+          "package_name": "com.mansoursoft.qsmart"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "456584414187-062p6ipf876sj29bgblv5ifjt45fkcg9.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBFoR5ffBoSBseCMWSaO66nisYwmw3QFXU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "456584414187-062p6ipf876sj29bgblv5ifjt45fkcg9.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "456584414187-b76gt15tdorku8t7vrb0fike7oa8kk6o.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.mansoursoft.qsmart"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
