@@ -93,7 +93,7 @@ class PortalSession {
   static Future<void> registerPushToken() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
-    if (kIsWeb && SessionGuard.vapidKey.isEmpty) return;
+    if (!SessionGuard.supportsPush) return;
     try {
       await FirebaseMessaging.instance.requestPermission();
       final token = kIsWeb

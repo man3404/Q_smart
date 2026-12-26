@@ -27,6 +27,12 @@ mixin SessionGuard<T extends StatefulWidget>
   /// فارغ = إشعارات الويب متوقفة، وبقية المنصات تعمل
   static const String vapidKey = '';
 
+  /// الإشعارات السحابية: غير مدعومة على Windows وLinux
+  static bool get supportsPush => kIsWeb
+      ? vapidKey.isNotEmpty
+      : defaultTargetPlatform != TargetPlatform.windows &&
+          defaultTargetPlatform != TargetPlatform.linux;
+
   final NotificationService _notificationService = NotificationService();
 
   Timer? _idleTimer;
@@ -51,8 +57,10 @@ mixin SessionGuard<T extends StatefulWidget>
     _activitySub = ActivityTracker.onActivity.listen((_) => resetIdleTimer());
     _watchBlockedUser();
     _saveToken();
-    _tokenRefreshSub =
-        FirebaseMessaging.instance.onTokenRefresh.listen(_writeToken);
+    if (supportsPush) {
+      _tokenRefreshSub =
+          FirebaseMessaging.instance.onTokenRefresh.listen(_writeToken);
+    }
   }
 
   void stopSessionGuard() {
@@ -269,7 +277,7 @@ mixin SessionGuard<T extends StatefulWidget>
   //  توكن الإشعارات
   // ─────────────────────────────────────────────
   Future<void> _saveToken() async {
-    if (kIsWeb && vapidKey.isEmpty) return;
+    if (!supportsPush) return;
     try {
       await FirebaseMessaging.instance.requestPermission();
       final token = kIsWeb

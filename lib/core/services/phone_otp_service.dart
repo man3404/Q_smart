@@ -28,6 +28,12 @@ class PhoneOtpService {
       return false;
     }
 
+    // Firebase لا يدعم التحقق بالجوال على برامج سطح المكتب
+    if (defaultTargetPlatform != TargetPlatform.android &&
+        defaultTargetPlatform != TargetPlatform.iOS) {
+      throw FirebaseAuthException(code: 'platform-not-supported');
+    }
+
     final completer = Completer<bool>();
     await auth.verifyPhoneNumber(
       phoneNumber: e164,
@@ -82,6 +88,8 @@ class PhoneOtpService {
     if (e is TimeoutException) return 'انتهت مهلة الإرسال، حاول مرة أخرى';
     if (e is FirebaseAuthException) {
       switch (e.code) {
+        case 'platform-not-supported':
+          return 'الدخول برقم الجوال غير متاح على برنامج Windows، استخدم الجوال أو الموقع';
         case 'invalid-phone-number':
           return 'رقم الجوال غير صحيح';
         case 'invalid-verification-code':

@@ -1228,4 +1228,5 @@ const Map<String, String> kStringsEn = {
   'أرسل الطلب وسيتواصل معك فريق Q Smart لإتمام الدفع.': 'Send the request and the Q Smart team will contact you to complete payment.',
   'ملاحظة أو رقم التحويل (اختياري)': 'Note or transfer number (optional)',
   '{0}\nبتاريخ {1}.\n\nبعد الانتهاء ينتقل حسابك إلى الباقة المجانية، وتبقى بياناتك محفوظة.': '{0}\non {1}.\n\nAfter it ends, your account moves to the Free plan and your data stays saved.',
+  'الدخول برقم الجوال غير متاح على برنامج Windows، استخدم الجوال أو الموقع': 'Mobile sign-in is not available in the Windows app. Use your phone or the website',
 };
