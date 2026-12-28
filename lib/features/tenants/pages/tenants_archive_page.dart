@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:q_smart/core/widgets/effects.dart';
 import 'package:q_smart/core/data/app_db.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:q_smart/core/l10n/l10n.dart';
@@ -102,9 +103,7 @@ class TenantsArchivePage extends StatelessWidget {
           }
 
           if (!snapshot.hasData) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const FxSkeleton(dark: true);
           }
 
           // الترتيب محلياً (الأحدث أولاً) لتجنب إنشاء فهرس مركّب
@@ -129,7 +128,8 @@ class TenantsArchivePage extends StatelessWidget {
             );
           }
 
-          return ListView.builder(
+          return FxList(
+            child: ListView.builder(
             padding: const EdgeInsets.all(14),
             itemCount: docs.length,
             itemBuilder: (context, index) {
@@ -137,7 +137,9 @@ class TenantsArchivePage extends StatelessWidget {
 
               final data = doc.data();
 
-              return Container(
+              return FxAppear(
+                index: index,
+                child: Container(
                 margin: const EdgeInsets.only(
                   bottom: 14,
                 ),
@@ -313,9 +315,9 @@ class TenantsArchivePage extends StatelessWidget {
                     ],
                   ),
                 ),
-              );
+              ));
             },
-          );
+          ));
         },
       ),
     );

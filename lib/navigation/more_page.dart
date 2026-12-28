@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' hide Text;
 
+import 'package:q_smart/core/widgets/effects.dart';
 import 'package:q_smart/navigation/app_destinations.dart';
 import 'package:q_smart/navigation/app_shell.dart';
 import 'package:q_smart/core/theme/app_colors.dart';
@@ -83,8 +84,11 @@ class MorePage extends StatelessWidget {
         crossAxisSpacing: 10,
         childAspectRatio: 0.95,
         children: [
-          for (final d in items)
-            _MoreTile(dest: d, onTap: () => shell.open(d.id)),
+          for (final (i, d) in items.indexed)
+            FxAppear(
+              index: i,
+              child: _MoreTile(dest: d, onTap: () => shell.open(d.id)),
+            ),
         ],
       ),
     ];
@@ -101,43 +105,46 @@ class _MoreTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = dest.color ?? AppColors.navyDark;
 
-    return Material(
-      color: AppColors.whiteCard,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        onTap: onTap,
+    return FxPress(
+      builder: (context, onPressed) => Material(
+        color: AppColors.whiteCard,
         borderRadius: BorderRadius.circular(16),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.borderGray),
-          ),
-          padding: const EdgeInsets.all(8),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          onTap: onTap,
+          onHighlightChanged: onPressed,
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.borderGray),
+            ),
+            padding: const EdgeInsets.all(8),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(dest.selectedIcon ?? dest.icon,
+                      color: color, size: 24),
                 ),
-                child: Icon(dest.selectedIcon ?? dest.icon,
-                    color: color, size: 24),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                dest.label,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
+                const SizedBox(height: 8),
+                Text(
+                  dest.label,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -156,16 +163,14 @@ class _SectionsTile extends StatelessWidget {
       color: AppColors.navyDark,
       borderRadius: BorderRadius.circular(14),
       child: ListTile(
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        leading: const Icon(Icons.grid_view_rounded,
-            color: AppColors.goldAccent),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        leading:
+            const Icon(Icons.grid_view_rounded, color: AppColors.goldAccent),
         title: const Text('كل الأقسام',
             style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
         subtitle: const Text('المصروفات • الصيانة • المهام والملاحظات',
             style: TextStyle(color: Colors.white60, fontSize: 12)),
-        trailing:
-            const Icon(Icons.chevron_left_rounded, color: Colors.white60),
+        trailing: const Icon(Icons.chevron_left_rounded, color: Colors.white60),
         onTap: onTap,
       ),
     );
@@ -191,8 +196,8 @@ class _LanguageTile extends StatelessWidget {
             style: TextStyle(
                 color: AppColors.textDark, fontWeight: FontWeight.w700)),
         subtitle: Text(AppLocale.currentName),
-        trailing: const Icon(Icons.chevron_left_rounded,
-            color: AppColors.borderGray),
+        trailing:
+            const Icon(Icons.chevron_left_rounded, color: AppColors.borderGray),
         onTap: () => showLanguagePicker(context),
       ),
     );

@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:share_plus/share_plus.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:q_smart/core/widgets/effects.dart';
 import 'package:q_smart/core/data/app_db.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:hijri/hijri_calendar.dart';
@@ -100,28 +101,27 @@ enum _Filter {
 class PropertyDetailPage extends StatefulWidget {
   final String propertyId;
   final String propertyName;
+  final String imageUrl;
 
-  const PropertyDetailPage({
+  PropertyDetailPage({
     super.key,
     required this.propertyId,
     required this.propertyName,
     required Map<String, dynamic> data,
-  });
+  }) : imageUrl = (data['imageUrl'] ?? '').toString();
 
   @override
   State<PropertyDetailPage> createState() => _PropertyDetailPageState();
 }
 
-class _PropertyDetailPageState extends State<PropertyDetailPage>
-    with SingleTickerProviderStateMixin {
+class _PropertyDetailPageState extends State<PropertyDetailPage> {
   String get _userId => FirebaseAuth.instance.currentUser?.uid ?? '';
-
-  late final AnimationController _animController;
-  late final Animation<double> _fadeAnim;
 
   // تُنشأ مرة واحدة حتى لا يُعاد الاشتراك مع كل setState
   late final Stream<QuerySnapshot<Map<String, dynamic>>> _apartmentsStream;
   late final Stream<QuerySnapshot<Map<String, dynamic>>> _contractsStream;
+
+  final _headerKey = GlobalKey();
 
   _Filter _filter = _Filter.all;
 
@@ -138,11 +138,6 @@ class _PropertyDetailPageState extends State<PropertyDetailPage>
   @override
   void initState() {
     super.initState();
-    _animController = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 600));
-    _fadeAnim =
-        CurvedAnimation(parent: _animController, curve: Curves.easeOutCubic);
-    _animController.forward();
 
     _apartmentsStream = AppDb.instance
         .collection('apartments')
@@ -158,7 +153,6 @@ class _PropertyDetailPageState extends State<PropertyDetailPage>
 
   @override
   void dispose() {
-    _animController.dispose();
     _capturingId.dispose();
     super.dispose();
   }
@@ -664,12 +658,7 @@ class _PropertyDetailPageState extends State<PropertyDetailPage>
                 if (!aptSnap.hasData || !conSnap.hasData) {
                   return Column(children: [
                     _buildHeader(null),
-                    const Expanded(
-                      child: Center(
-                        child: CircularProgressIndicator(
-                            color: AppColors.goldPrimary, strokeWidth: 2.5),
-                      ),
-                    ),
+                    const Expanded(child: FxSkeleton(maxWidth: 1300)),
                   ]);
                 }
                 return _buildLoaded(aptSnap.data!.docs, conSnap.data!.docs);
@@ -742,9 +731,7 @@ class _PropertyDetailPageState extends State<PropertyDetailPage>
       }
     }).toList();
 
-    return FadeTransition(
-      opacity: _fadeAnim,
-      child: CustomScrollView(
+    return CustomScrollView(
         slivers: [
           SliverToBoxAdapter(child: _buildHeader(stats)),
           if (apts.isEmpty)
@@ -760,19 +747,26 @@ class _PropertyDetailPageState extends State<PropertyDetailPage>
                 ),
               )
             else
-              SliverToBoxAdapter(child: _buildGrid(filtered)),
+              SliverToBoxAdapter(child: FxList(child: _buildGrid(filtered))),
           ],
           const SliverToBoxAdapter(child: SizedBox(height: 100)),
         ],
-      ),
-    );
+      );
   }
 
   // ══════════════════════════════════════════
   //  الهيدر الفاخر
   // ══════════════════════════════════════════
+  static const _rentStyle = TextStyle(
+    color: AppColors.goldAccent,
+    fontSize: 32,
+    fontWeight: FontWeight.w900,
+  );
+
   Widget _buildHeader(_HeaderStats? s) {
     return Container(
+      // يبقى نفسه بين التحميل والعرض حتى لا تنقطع حركة الصورة
+      key: _headerKey,
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topRight,
@@ -825,18 +819,9 @@ class _PropertyDetailPageState extends State<PropertyDetailPage>
                           ],
                         ),
                       ),
-                      Container(
-                        width: 46,
-                        height: 46,
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(colors: [
-                            AppColors.goldAccent,
-                            AppColors.goldPrimary
-                          ]),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: const Icon(Icons.apartment_rounded,
-                            color: AppColors.navyDark, size: 24),
+                      Hero(
+                        tag: 'property-image-${widget.propertyId}',
+                        child: _headerImage(),
                       ),
                     ],
                   ),
@@ -851,14 +836,12 @@ class _PropertyDetailPageState extends State<PropertyDetailPage>
                     crossAxisAlignment: CrossAxisAlignment.baseline,
                     textBaseline: TextBaseline.alphabetic,
                     children: [
-                      Text(
-                        s == null ? '—' : _money(s.rent),
-                        style: const TextStyle(
-                          color: AppColors.goldAccent,
-                          fontSize: 32,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
+                      if (s == null)
+                        const Text('—', style: _rentStyle)
+                      else
+                        FxCount(s.rent,
+                            format: (v) => _money(v.toDouble()),
+                            style: _rentStyle),
                       const SizedBox(width: 6),
                       const Text('ريال',
                           style: TextStyle(
@@ -894,6 +877,33 @@ class _PropertyDetailPageState extends State<PropertyDetailPage>
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _headerImage() {
+    final icon = Container(
+      width: 60,
+      height: 60,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(colors: [
+          AppColors.goldAccent,
+          AppColors.goldPrimary
+        ]),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: const Icon(Icons.apartment_rounded,
+          color: AppColors.navyDark, size: 30),
+    );
+    if (widget.imageUrl.isEmpty) return icon;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(14),
+      child: Image.network(
+        widget.imageUrl,
+        width: 60,
+        height: 60,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => icon,
       ),
     );
   }
@@ -1050,8 +1060,12 @@ class _PropertyDetailPageState extends State<PropertyDetailPage>
               spacing: spacing,
               runSpacing: spacing,
               children: [
-                for (final a in apts)
-                  SizedBox(width: w, child: _buildApartmentCard(a)),
+                for (final (i, a) in apts.indexed)
+                  SizedBox(
+                    key: ValueKey(a.id),
+                    width: w,
+                    child: FxAppear(index: i, child: _buildApartmentCard(a)),
+                  ),
               ],
             );
           }),

@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart' hide Text;
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:q_smart/core/widgets/effects.dart';
 import 'package:q_smart/core/data/app_db.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:hijri/hijri_calendar.dart';
@@ -634,6 +635,7 @@ class _AddContractPageState extends State<AddContractPage> {
       });
 
       if (mounted) {
+        Fx.success(context);
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
             content: Text("تم تسكين المستأجر بنجاح"),
             backgroundColor: Colors.green));

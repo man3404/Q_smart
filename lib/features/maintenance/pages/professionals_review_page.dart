@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:q_smart/core/widgets/effects.dart';
 import 'package:q_smart/core/data/app_db.dart';
 import 'package:flutter/material.dart' hide Text;
 
@@ -34,8 +35,8 @@ class _ProfessionalsReviewPageState extends State<ProfessionalsReviewPage> {
       .map((s) => s.docs.map(Professional.fromDoc).toList()
         ..sort((a, b) => a.name.compareTo(b.name)));
 
-  Future<void> _update(Professional p, Map<String, dynamic> data,
-      String done) async {
+  Future<void> _update(
+      Professional p, Map<String, dynamic> data, String done) async {
     try {
       await _col.doc(p.id).update({
         ...data,
@@ -117,7 +118,7 @@ class _ProfessionalsReviewPageState extends State<ProfessionalsReviewPage> {
           );
         }
         if (!snap.hasData) {
-          return const Center(child: CircularProgressIndicator());
+          return const FxSkeleton(maxWidth: 900);
         }
         final list = snap.data!;
         if (list.isEmpty) {
@@ -197,8 +198,7 @@ class _ProfessionalsReviewPageState extends State<ProfessionalsReviewPage> {
           if (p.services.isNotEmpty) ...[
             const SizedBox(height: 6),
             Text('الخدمات: ${p.services.join('، ')}',
-                style:
-                    const TextStyle(color: AppColors.textSub, fontSize: 12)),
+                style: const TextStyle(color: AppColors.textSub, fontSize: 12)),
           ],
           const SizedBox(height: 12),
           Wrap(
@@ -209,24 +209,22 @@ class _ProfessionalsReviewPageState extends State<ProfessionalsReviewPage> {
                 FilledButton.icon(
                   style: FilledButton.styleFrom(
                       backgroundColor: const Color(0xFF16A34A)),
-                  onPressed: () => _update(
-                      p, {'isApproved': true}, 'تم اعتماد ${p.name}'),
+                  onPressed: () =>
+                      _update(p, {'isApproved': true}, 'تم اعتماد ${p.name}'),
                   icon: const Icon(Icons.check_circle_rounded, size: 18),
                   label: const Text('اعتماد'),
                 )
               else
                 OutlinedButton.icon(
-                  onPressed: () => _update(p, {'isApproved': false},
-                      'تم إيقاف ظهور ${p.name}'),
+                  onPressed: () => _update(
+                      p, {'isApproved': false}, 'تم إيقاف ظهور ${p.name}'),
                   icon: const Icon(Icons.visibility_off_rounded, size: 18),
                   label: const Text('إيقاف الظهور'),
                 ),
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
                     foregroundColor: const Color(0xFF0284C7)),
-                onPressed: () => _update(
-                    p,
-                    {'isVerified': !p.isVerified},
+                onPressed: () => _update(p, {'isVerified': !p.isVerified},
                     p.isVerified ? 'تم إلغاء التوثيق' : 'تم توثيق ${p.name}'),
                 icon: Icon(
                     p.isVerified
@@ -250,8 +248,8 @@ class _ProfessionalsReviewPageState extends State<ProfessionalsReviewPage> {
                           ? Icons.star_rounded
                           : Icons.star_border_rounded,
                       size: 18),
-                  label:
-                      Text(p.isFeatured ? 'إلغاء الاقتراح' : 'اقتراح للمستخدمين'),
+                  label: Text(
+                      p.isFeatured ? 'إلغاء الاقتراح' : 'اقتراح للمستخدمين'),
                 ),
               if (pending)
                 TextButton.icon(

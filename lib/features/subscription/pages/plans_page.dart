@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart' show FirebaseException;
 import 'package:flutter/material.dart' hide Text;
 
+import 'package:q_smart/core/widgets/effects.dart';
 import 'package:q_smart/core/l10n/l10n.dart';
 import 'package:q_smart/core/theme/app_colors.dart';
 import 'package:q_smart/core/widgets/app_widgets.dart';
@@ -100,7 +101,7 @@ class _PlansPageState extends State<PlansPage> {
                   return Center(child: Text(_error(currentSnap.error!)));
                 }
                 if (current == null) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const FxSkeleton(maxWidth: 1080);
                 }
                 return _content(
                   // إعدادات الأسعار لم تصل → القيم الافتراضية
@@ -171,22 +172,24 @@ class _PlansPageState extends State<PlansPage> {
                       : box.maxWidth >= 560
                           ? 2
                           : 1;
-                  final width =
-                      (box.maxWidth - gap * (columns - 1)) / columns;
+                  final width = (box.maxWidth - gap * (columns - 1)) / columns;
                   return Wrap(
                     spacing: gap,
                     runSpacing: gap,
                     children: [
-                      for (final p in catalog.plans)
+                      for (final (i, p) in catalog.plans.indexed)
                         SizedBox(
                           width: width.floorToDouble(),
-                          child: _planCard(
-                            p,
-                            isCurrent: p.code == current.code,
-                            onSubscribe: p.isFree || pending || !requestReady
-                                ? null
-                                : () => _subscribe(p, catalog, current),
-                          ),
+                          child: FxAppear(
+                              index: i,
+                              child: _planCard(
+                                p,
+                                isCurrent: p.code == current.code,
+                                onSubscribe:
+                                    p.isFree || pending || !requestReady
+                                        ? null
+                                        : () => _subscribe(p, catalog, current),
+                              )),
                         ),
                     ],
                   );
@@ -267,12 +270,12 @@ class _PlansPageState extends State<PlansPage> {
           const SizedBox(height: 6),
           ClipRRect(
             borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
+            child: FxBar(
               value: used == null || limit == 0
                   ? 0
                   : (used / limit).clamp(0.0, 1.0),
-              minHeight: 6,
-              backgroundColor: Colors.white24,
+              height: 6,
+              background: Colors.white24,
               color: AppColors.goldAccent,
             ),
           ),
@@ -372,15 +375,12 @@ class _PlansPageState extends State<PlansPage> {
           const SizedBox(height: 14),
           _feature(p.properties == null
               ? 'عقارات بلا حدود'
-              : trf(
-                  p.properties! > 10 ? 'حتى {0} عقاراً' : 'حتى {0} عقارات',
+              : trf(p.properties! > 10 ? 'حتى {0} عقاراً' : 'حتى {0} عقارات',
                   [p.properties])),
           _feature(p.tasks == null
               ? 'مهام بلا حدود'
               : trf(
-                  p.tasks! > 10
-                      ? 'حتى {0} مهمة مفتوحة'
-                      : 'حتى {0} مهام مفتوحة',
+                  p.tasks! > 10 ? 'حتى {0} مهمة مفتوحة' : 'حتى {0} مهام مفتوحة',
                   [p.tasks])),
           const SizedBox(height: 14),
           if (p.isFree)
@@ -403,8 +403,7 @@ class _PlansPageState extends State<PlansPage> {
         padding: const EdgeInsets.only(bottom: 6),
         child: Row(
           children: [
-            const Icon(Icons.check_rounded,
-                size: 20, color: Color(0xFF15803D)),
+            const Icon(Icons.check_rounded, size: 20, color: Color(0xFF15803D)),
             const SizedBox(width: 8),
             Expanded(child: Text(text)),
           ],

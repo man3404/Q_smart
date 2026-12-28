@@ -380,6 +380,7 @@ const Map<String, String> kStringsFr = {
   'حفظ المصروف': 'Enregistrer la dépense',
   'المبلغ والتصنيف': 'Montant et catégorie',
   'المبلغ': 'Montant',
+  'جاري التحميل...': 'Chargement...',
   'ر.س': 'SAR',
   'أدخل مبلغاً صحيحاً': 'Saisissez un montant valide',
   'المبلغ يجب أن يكون أكبر من صفر': 'Le montant doit être supérieur à zéro',

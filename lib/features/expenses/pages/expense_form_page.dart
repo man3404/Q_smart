@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' hide Text;
 
+import 'package:q_smart/core/widgets/effects.dart';
 import 'package:q_smart/core/theme/app_colors.dart';
 import 'package:q_smart/core/utils/formatters.dart';
 import 'package:q_smart/core/widgets/app_widgets.dart';
@@ -112,6 +113,7 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
         await ExpensesRepository.add(e);
       }
       if (!mounted) return;
+      Fx.success(context);
       showAppSnack(context, _isEdit ? 'تم تحديث المصروف' : 'تم حفظ المصروف',
           color: FormColors.green);
       Navigator.of(context).pop();

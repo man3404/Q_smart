@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' hide Text;
 
+import 'package:q_smart/core/widgets/effects.dart';
 import 'package:q_smart/core/theme/app_colors.dart';
 import 'package:q_smart/core/widgets/portal_ui.dart';
 import 'package:q_smart/features/tenant_portal/pages/tenant_home_page.dart';
@@ -24,7 +25,8 @@ class TenantContractsPage extends StatelessWidget {
       child: Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(title: const Text('قسم العقود')),
-        body: ListView.separated(
+        body: FxList(
+            child: ListView.separated(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
           itemCount: contracts.length,
           separatorBuilder: (_, __) => const SizedBox(height: 14),
@@ -36,65 +38,68 @@ class TenantContractsPage extends StatelessWidget {
               '${c['propertyName'] ?? ''}'.trim(),
               if (apt.isNotEmpty) 'شقة $apt',
             ].where((e) => e.isNotEmpty).join(' - ');
-            return Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 720),
-                child: PortalCard(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                      builder: (_) => TenantHomePage(tenantData: c))),
-                  child: Row(
-                    children: [
-                      const EmojiIcon('📜', size: 28),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              title.isEmpty ? 'عقد إيجار' : title,
-                              style: const TextStyle(
-                                color: AppColors.navyDark,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w800,
+            return FxAppear(
+                index: i,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 720),
+                    child: PortalCard(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 20, vertical: 20),
+                      onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                          builder: (_) => TenantHomePage(tenantData: c))),
+                      child: Row(
+                        children: [
+                          const EmojiIcon('📜', size: 28),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  title.isEmpty ? 'عقد إيجار' : title,
+                                  style: const TextStyle(
+                                    color: AppColors.navyDark,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'عقد رقم ${c['contractNumber'] ?? ''}',
+                                  style: const TextStyle(
+                                    color: AppColors.textMuted,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (status.isNotEmpty)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 5),
+                              decoration: BoxDecoration(
+                                color:
+                                    _statusColor(status).withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Text(
+                                status,
+                                style: TextStyle(
+                                  color: _statusColor(status),
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w800,
+                                ),
                               ),
                             ),
-                            const SizedBox(height: 4),
-                            Text(
-                              'عقد رقم ${c['contractNumber'] ?? ''}',
-                              style: const TextStyle(
-                                color: AppColors.textMuted,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ],
-                        ),
+                        ],
                       ),
-                      if (status.isNotEmpty)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 5),
-                          decoration: BoxDecoration(
-                            color: _statusColor(status).withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Text(
-                            status,
-                            style: TextStyle(
-                              color: _statusColor(status),
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
-            );
+                ));
           },
-        ),
+        )),
       ),
     );
   }

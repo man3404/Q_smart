@@ -1,3 +1,4 @@
+import 'package:q_smart/core/widgets/effects.dart';
 import 'package:q_smart/core/theme/app_colors.dart';
 import 'package:flutter/material.dart' hide Text;
 import 'package:q_smart/core/data/app_db.dart';
@@ -30,8 +31,7 @@ class TenantsListPage extends StatefulWidget {
   State<TenantsListPage> createState() => _TenantsListPageState();
 }
 
-class _TenantsListPageState extends State<TenantsListPage>
-    with SingleTickerProviderStateMixin {
+class _TenantsListPageState extends State<TenantsListPage> {
   String displaySaudiPhone(String phone) {
     phone = phone.trim();
     if (phone.startsWith('+966')) return '0${phone.substring(4)}';
@@ -152,24 +152,13 @@ class _TenantsListPageState extends State<TenantsListPage>
     );
   }
 
-  late AnimationController _animController;
-  late Animation<double> _fadeAnimation;
+  /// أول تحميل للبيانات
+  bool _loading = true;
 
   @override
   void initState() {
     super.initState();
-    _animController = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 700));
-    _fadeAnimation =
-        CurvedAnimation(parent: _animController, curve: Curves.easeInOut);
-    _animController.forward();
     loadData();
-  }
-
-  @override
-  void dispose() {
-    _animController.dispose();
-    super.dispose();
   }
 
   // ═══ منطق البيانات (محسّن - batch fetching) ══════════
@@ -338,10 +327,12 @@ class _TenantsListPageState extends State<TenantsListPage>
   }
 
   Future<void> loadData() async {
-    final data = await _getAllTenants();
-    if (!mounted) return;
-    allTenants = data;
-    applyFilters();
+    try {
+      allTenants = await _getAllTenants();
+    } finally {
+      _loading = false;
+      applyFilters();
+    }
   }
 
   void applyFilters() {
@@ -646,7 +637,8 @@ class _TenantsListPageState extends State<TenantsListPage>
               color: instColor,
               borderRadius: BorderRadius.circular(14),
               boxShadow: [
-                BoxShadow(color: instColor.withValues(alpha: 0.35), blurRadius: 10)
+                BoxShadow(
+                    color: instColor.withValues(alpha: 0.35), blurRadius: 10)
               ],
             ),
             child:
@@ -731,7 +723,9 @@ class _TenantsListPageState extends State<TenantsListPage>
           // ── محتوى التوسع ──
           children: [
             Divider(
-                color: instColor.withValues(alpha: 0.20), thickness: 1, height: 20),
+                color: instColor.withValues(alpha: 0.20),
+                thickness: 1,
+                height: 20),
             _infoRow(Icons.phone_rounded, displaySaudiPhone(phone)),
             _infoRow(Icons.meeting_room_rounded, "شقة $apartment"),
             _infoRow(Icons.home_work_rounded, property),
@@ -846,281 +840,284 @@ class _TenantsListPageState extends State<TenantsListPage>
 
     return Scaffold(
       backgroundColor: _C.whiteBg,
-      body: FadeTransition(
-        opacity: _fadeAnimation,
-        child: SafeArea(
-          child: Column(
-            children: [
-              // ── AppBar أبيض ──
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                decoration: BoxDecoration(
-                  color: _C.whiteCard,
-                  border: const Border(
-                      bottom: BorderSide(color: _C.borderGray, width: 1)),
-                  boxShadow: [
-                    BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.06),
-                        blurRadius: 10,
-                        offset: const Offset(0, 3))
-                  ],
-                ),
-                child: Row(
-                  textDirection: appTextDirection,
-                  children: [
-                    // زر الرجوع
-                    GestureDetector(
-                      onTap: () => Navigator.pop(context),
-                      child: Container(
-                        padding: const EdgeInsets.all(9),
-                        decoration: BoxDecoration(
-                          color: _C.surfaceGray,
-                          borderRadius: BorderRadius.circular(11),
-                          border: Border.all(color: _C.borderGray),
-                        ),
-                        child: const Icon(Icons.arrow_back_ios_new_rounded,
-                            color: _C.textBody, size: 17),
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    // العنوان
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          const Text("المستأجرين",
-                              style: TextStyle(
-                                  color: _C.textDark,
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w800)),
-                          Text("${filteredTenants.length} مستأجر",
-                              style: const TextStyle(
-                                  color: _C.textSub,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500)),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    // شعار
-                    Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        color: _C.goldPrimary,
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(
-                              color: _C.goldPrimary.withValues(alpha: 0.35),
-                              blurRadius: 10)
-                        ],
-                      ),
-                      child: const Icon(Icons.people_alt_rounded,
-                          color: _C.goldText, size: 20),
-                    ),
-                    const SizedBox(width: 8),
-                    // زر PDF
-                    GestureDetector(
-                      onTap: () => PdfService.exportFilteredTenantsToPdf(
-                          filteredTenants),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: _C.redAccent.withValues(alpha: 0.09),
-                          borderRadius: BorderRadius.circular(11),
-                          border:
-                              Border.all(color: _C.redAccent.withValues(alpha: 0.25)),
-                        ),
-                        child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.picture_as_pdf_rounded,
-                                  color: _C.redAccent, size: 20),
-                              Text("PDF",
-                                  style: TextStyle(
-                                      color: _C.redAccent,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.bold)),
-                            ]),
-                      ),
-                    ),
-                  ],
-                ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            // ── AppBar أبيض ──
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                color: _C.whiteCard,
+                border: const Border(
+                    bottom: BorderSide(color: _C.borderGray, width: 1)),
+                boxShadow: [
+                  BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.06),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3))
+                ],
               ),
-
-              // ── البحث والفلتر + القائمة ──
-              Expanded(
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1300),
+              child: Row(
+                textDirection: appTextDirection,
+                children: [
+                  // زر الرجوع
+                  GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    child: Container(
+                      padding: const EdgeInsets.all(9),
+                      decoration: BoxDecoration(
+                        color: _C.surfaceGray,
+                        borderRadius: BorderRadius.circular(11),
+                        border: Border.all(color: _C.borderGray),
+                      ),
+                      child: const Icon(Icons.arrow_back_ios_new_rounded,
+                          color: _C.textBody, size: 17),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  // العنوان
+                  Expanded(
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-                          child: Column(
-                            children: [
-                              // حقل البحث
-                              TextField(
-                                style: const TextStyle(
-                                    color: _C.textDark, fontSize: 14),
-                                textAlign: TextAlign.start,
-                                textDirection: appTextDirection,
-                                decoration: InputDecoration(
-                                  hintText: tr("ابحث برقم الجوال أو رقم العقد"),
-                                  hintStyle: const TextStyle(
-                                      color: _C.textSub, fontSize: 14),
-                                  prefixIcon: const Icon(Icons.search_rounded,
-                                      color: _C.goldPrimary, size: 22),
-                                  filled: true,
-                                  fillColor: _C.whiteCard,
-                                  contentPadding: const EdgeInsets.symmetric(
-                                      vertical: 14, horizontal: 18),
-                                  enabledBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(14),
-                                      borderSide: const BorderSide(
-                                          color: _C.borderGray)),
-                                  focusedBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(14),
-                                      borderSide: const BorderSide(
-                                          color: _C.goldPrimary, width: 1.5)),
-                                  border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(14)),
-                                ),
-                                onChanged: (v) {
-                                  searchQuery = v;
-                                  applyFilters();
-                                },
-                              ),
-                              const SizedBox(height: 10),
-                              // فلتر العقار
-                              Container(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 14),
-                                decoration: BoxDecoration(
-                                  color: _C.whiteCard,
-                                  borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(color: _C.borderGray),
-                                ),
-                                child: DropdownButtonHideUnderline(
-                                  child: DropdownButton<String>(
-                                    value: selectedProperty,
-                                    isExpanded: true,
-                                    dropdownColor: _C.whiteCard,
-                                    style: const TextStyle(
-                                        color: _C.textDark, fontSize: 14),
-                                    icon: const Icon(
-                                        Icons.keyboard_arrow_down_rounded,
-                                        color: _C.goldPrimary),
-                                    hint: const Text("تصفية حسب العقار",
-                                        style: TextStyle(color: _C.textSub)),
-                                    items: properties
-                                        .map((p) => DropdownMenuItem(
-                                              value: p,
-                                              child: Text(p,
-                                                  style: const TextStyle(
-                                                      color: _C.textDark)),
-                                            ))
-                                        .toList(),
-                                    onChanged: (v) {
-                                      setState(
-                                          () => selectedProperty = v ?? 'الكل');
-                                      applyFilters();
-                                    },
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                              // ترتيب القائمة
-                              SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
-                                child: Row(
-                                  children: [
-                                    _sortChip('apartment', 'رقم الشقة',
-                                        Icons.format_list_numbered_rounded),
-                                    _sortChip('due', 'الأقرب استحقاقاً',
-                                        Icons.event_rounded),
-                                    _sortChip('name', 'اسم المستأجر',
-                                        Icons.sort_by_alpha_rounded),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-
-                        const SizedBox(height: 12),
-
-                        // ── القائمة ──
-                        Expanded(
-                          child: filteredTenants.isEmpty
-                              ? Center(
-                                  child: Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Container(
-                                          padding: const EdgeInsets.all(24),
-                                          decoration: BoxDecoration(
-                                            shape: BoxShape.circle,
-                                            color: _C.goldPrimary
-                                                .withValues(alpha: 0.09),
-                                            border: Border.all(
-                                                color: _C.goldPrimary
-                                                    .withValues(alpha: 0.25),
-                                                width: 1.5),
-                                          ),
-                                          child: const Icon(
-                                              Icons.people_outline_rounded,
-                                              size: 60,
-                                              color: _C.goldPrimary),
-                                        ),
-                                        const SizedBox(height: 16),
-                                        const Text("لا يوجد مستأجرين",
-                                            style: TextStyle(
-                                                color: _C.textSub,
-                                                fontSize: 18,
-                                                fontWeight: FontWeight.w600)),
-                                      ]),
-                                )
-                              : SingleChildScrollView(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 16, vertical: 6),
-                                  child: LayoutBuilder(
-                                    builder: (context, gridConstraints) {
-                                      final crossAxisCount = _crossAxisCount(
-                                          gridConstraints.maxWidth);
-                                      const spacing = 16.0;
-                                      final itemWidth = crossAxisCount == 1
-                                          ? gridConstraints.maxWidth
-                                          : (gridConstraints.maxWidth -
-                                                  spacing *
-                                                      (crossAxisCount - 1)) /
-                                              crossAxisCount;
-
-                                      return Wrap(
-                                        spacing: spacing,
-                                        runSpacing: spacing,
-                                        textDirection: appTextDirection,
-                                        children: filteredTenants.map((t) {
-                                          return SizedBox(
-                                            width: itemWidth,
-                                            child: buildTenantCard(t),
-                                          );
-                                        }).toList(),
-                                      );
-                                    },
-                                  ),
-                                ),
-                        ),
+                        const Text("المستأجرين",
+                            style: TextStyle(
+                                color: _C.textDark,
+                                fontSize: 20,
+                                fontWeight: FontWeight.w800)),
+                        Text("${filteredTenants.length} مستأجر",
+                            style: const TextStyle(
+                                color: _C.textSub,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500)),
                       ],
                     ),
                   ),
+                  const SizedBox(width: 10),
+                  // شعار
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: _C.goldPrimary,
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                            color: _C.goldPrimary.withValues(alpha: 0.35),
+                            blurRadius: 10)
+                      ],
+                    ),
+                    child: const Icon(Icons.people_alt_rounded,
+                        color: _C.goldText, size: 20),
+                  ),
+                  const SizedBox(width: 8),
+                  // زر PDF
+                  GestureDetector(
+                    onTap: () =>
+                        PdfService.exportFilteredTenantsToPdf(filteredTenants),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: _C.redAccent.withValues(alpha: 0.09),
+                        borderRadius: BorderRadius.circular(11),
+                        border: Border.all(
+                            color: _C.redAccent.withValues(alpha: 0.25)),
+                      ),
+                      child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.picture_as_pdf_rounded,
+                                color: _C.redAccent, size: 20),
+                            Text("PDF",
+                                style: TextStyle(
+                                    color: _C.redAccent,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold)),
+                          ]),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // ── البحث والفلتر + القائمة ──
+            Expanded(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1300),
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                        child: Column(
+                          children: [
+                            // حقل البحث
+                            TextField(
+                              style: const TextStyle(
+                                  color: _C.textDark, fontSize: 14),
+                              textAlign: TextAlign.start,
+                              textDirection: appTextDirection,
+                              decoration: InputDecoration(
+                                hintText: tr("ابحث برقم الجوال أو رقم العقد"),
+                                hintStyle: const TextStyle(
+                                    color: _C.textSub, fontSize: 14),
+                                prefixIcon: const Icon(Icons.search_rounded,
+                                    color: _C.goldPrimary, size: 22),
+                                filled: true,
+                                fillColor: _C.whiteCard,
+                                contentPadding: const EdgeInsets.symmetric(
+                                    vertical: 14, horizontal: 18),
+                                enabledBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                    borderSide:
+                                        const BorderSide(color: _C.borderGray)),
+                                focusedBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                    borderSide: const BorderSide(
+                                        color: _C.goldPrimary, width: 1.5)),
+                                border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(14)),
+                              ),
+                              onChanged: (v) {
+                                searchQuery = v;
+                                applyFilters();
+                              },
+                            ),
+                            const SizedBox(height: 10),
+                            // فلتر العقار
+                            Container(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 14),
+                              decoration: BoxDecoration(
+                                color: _C.whiteCard,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: _C.borderGray),
+                              ),
+                              child: DropdownButtonHideUnderline(
+                                child: DropdownButton<String>(
+                                  value: selectedProperty,
+                                  isExpanded: true,
+                                  dropdownColor: _C.whiteCard,
+                                  style: const TextStyle(
+                                      color: _C.textDark, fontSize: 14),
+                                  icon: const Icon(
+                                      Icons.keyboard_arrow_down_rounded,
+                                      color: _C.goldPrimary),
+                                  hint: const Text("تصفية حسب العقار",
+                                      style: TextStyle(color: _C.textSub)),
+                                  items: properties
+                                      .map((p) => DropdownMenuItem(
+                                            value: p,
+                                            child: Text(p,
+                                                style: const TextStyle(
+                                                    color: _C.textDark)),
+                                          ))
+                                      .toList(),
+                                  onChanged: (v) {
+                                    setState(
+                                        () => selectedProperty = v ?? 'الكل');
+                                    applyFilters();
+                                  },
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            // ترتيب القائمة
+                            SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              child: Row(
+                                children: [
+                                  _sortChip('apartment', 'رقم الشقة',
+                                      Icons.format_list_numbered_rounded),
+                                  _sortChip('due', 'الأقرب استحقاقاً',
+                                      Icons.event_rounded),
+                                  _sortChip('name', 'اسم المستأجر',
+                                      Icons.sort_by_alpha_rounded),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      // ── القائمة ──
+                      Expanded(
+                        child: _loading
+                            ? const FxSkeleton()
+                            : filteredTenants.isEmpty
+                                ? Center(
+                                    child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Container(
+                                            padding: const EdgeInsets.all(24),
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              color: _C.goldPrimary
+                                                  .withValues(alpha: 0.09),
+                                              border: Border.all(
+                                                  color: _C.goldPrimary
+                                                      .withValues(alpha: 0.25),
+                                                  width: 1.5),
+                                            ),
+                                            child: const Icon(
+                                                Icons.people_outline_rounded,
+                                                size: 60,
+                                                color: _C.goldPrimary),
+                                          ),
+                                          const SizedBox(height: 16),
+                                          const Text("لا يوجد مستأجرين",
+                                              style: TextStyle(
+                                                  color: _C.textSub,
+                                                  fontSize: 18,
+                                                  fontWeight: FontWeight.w600)),
+                                        ]),
+                                  )
+                                : FxList(
+                                    child: SingleChildScrollView(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 16, vertical: 6),
+                                    child: LayoutBuilder(
+                                      builder: (context, gridConstraints) {
+                                        final crossAxisCount = _crossAxisCount(
+                                            gridConstraints.maxWidth);
+                                        const spacing = 16.0;
+                                        final itemWidth = crossAxisCount == 1
+                                            ? gridConstraints.maxWidth
+                                            : (gridConstraints.maxWidth -
+                                                    spacing *
+                                                        (crossAxisCount - 1)) /
+                                                crossAxisCount;
+
+                                        return Wrap(
+                                          spacing: spacing,
+                                          runSpacing: spacing,
+                                          textDirection: appTextDirection,
+                                          children:
+                                              filteredTenants.indexed.map((e) {
+                                            final (i, t) = e;
+                                            return SizedBox(
+                                              width: itemWidth,
+                                              child: FxAppear(
+                                                  index: i,
+                                                  child: buildTenantCard(t)),
+                                            );
+                                          }).toList(),
+                                        );
+                                      },
+                                    ),
+                                  )),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

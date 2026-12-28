@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:q_smart/core/widgets/effects.dart';
 import 'package:q_smart/core/data/app_db.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
@@ -33,8 +34,7 @@ class ApartmentDetailPage extends StatefulWidget {
   State<ApartmentDetailPage> createState() => _ApartmentDetailPageState();
 }
 
-class _ApartmentDetailPageState extends State<ApartmentDetailPage>
-    with SingleTickerProviderStateMixin {
+class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
   String get _userId => FirebaseAuth.instance.currentUser?.uid ?? '';
 
   String displaySaudiPhone(String phone) {
@@ -43,9 +43,6 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage>
     if (phone.startsWith('966')) return '0${phone.substring(3)}';
     return phone;
   }
-
-  late AnimationController _animController;
-  late Animation<double> _fadeAnim;
 
   // تُنشأ مرة واحدة بدل إعادة الاشتراك مع كل build
   late final Stream<DocumentSnapshot<Map<String, dynamic>>> _apartmentStream =
@@ -61,22 +58,6 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage>
           .where('userId', isEqualTo: _userId)
           .orderBy('createdAt', descending: true)
           .snapshots();
-
-  @override
-  void initState() {
-    super.initState();
-    _animController = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 700));
-    _fadeAnim =
-        CurvedAnimation(parent: _animController, curve: Curves.easeInOut);
-    _animController.forward();
-  }
-
-  @override
-  void dispose() {
-    _animController.dispose();
-    super.dispose();
-  }
 
   // ─── أرشفة العقد ──────────────────────────
   Future<void> _deleteContract(String contractId) async {
@@ -343,24 +324,21 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage>
                   content = _centerMessage(
                       Icons.cloud_off_rounded, 'تعذّر تحميل البيانات');
                 } else if (loading) {
-                  content = const Center(
-                    child: CircularProgressIndicator(
-                        color: AppColors.goldPrimary, strokeWidth: 2.5),
-                  );
+                  content = const FxSkeleton(count: 4);
                 } else if (aptData == null) {
                   content = _centerMessage(
                       Icons.search_off_rounded, 'الشقة غير موجودة');
                 } else if (contract == null) {
                   content = _buildEmptyContract();
                 } else {
-                  content = _buildContractBody(contract);
+                  content = FxAppear(child: _buildContractBody(contract));
                 }
 
                 return Column(
                   children: [
                     _buildHero(aptData, contract),
                     Expanded(
-                      child: FadeTransition(opacity: _fadeAnim, child: content),
+                      child: content,
                     ),
                     if (contract != null && aptData != null)
                       _buildActionBar(contractDoc!.id, contract, aptData),

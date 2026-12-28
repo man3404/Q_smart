@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart' show Settings;
+import 'package:q_smart/core/widgets/effects.dart';
 import 'package:q_smart/core/data/app_db.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -99,8 +100,7 @@ Future<void> main() async {
     // مفعّل افتراضياً على الجوال، لكنه مطفأ افتراضياً على الويب.
     // يجب ضبطه قبل أي استخدام لـ Firestore.
     try {
-      AppDb.instance.settings =
-          const Settings(persistenceEnabled: true);
+      AppDb.instance.settings = const Settings(persistenceEnabled: true);
     } catch (e) {
       debugPrint('⚠️ Firestore cache settings error: $e');
     }
@@ -227,6 +227,7 @@ class MyApp extends StatelessWidget {
       fontFamily: 'Cairo',
       colorScheme: scheme,
       scaffoldBackgroundColor: AppColors.whiteBg,
+      pageTransitionsTheme: FxPageTransitions.theme,
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.navyDark,
         foregroundColor: Colors.white,

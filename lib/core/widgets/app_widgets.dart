@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' hide Text;
 
+import 'package:q_smart/core/widgets/effects.dart';
 import 'package:q_smart/core/theme/app_colors.dart';
 import 'package:q_smart/core/l10n/l10n.dart';
 
@@ -159,16 +160,18 @@ class EmptyView extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            padding: const EdgeInsets.all(22),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColors.goldPrimary.withValues(alpha: 0.10),
-              border: Border.all(
-                  color: AppColors.goldPrimary.withValues(alpha: 0.30)),
-            ),
-            child: Icon(icon, color: AppColors.goldPrimary, size: 46),
-          ),
+          FxAppear(
+              zoom: true,
+              child: Container(
+                padding: const EdgeInsets.all(22),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.goldPrimary.withValues(alpha: 0.10),
+                  border: Border.all(
+                      color: AppColors.goldPrimary.withValues(alpha: 0.30)),
+                ),
+                child: Icon(icon, color: AppColors.goldPrimary, size: 46),
+              )),
           const SizedBox(height: 16),
           Text(title,
               textAlign: TextAlign.center,
@@ -340,26 +343,29 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: color ?? AppColors.whiteCard,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        onTap: onTap,
+    return FxPress(
+      builder: (context, onPressed) => Material(
+        color: color ?? AppColors.whiteCard,
         borderRadius: BorderRadius.circular(18),
-        child: Container(
-          padding: padding,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.borderGray),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.navyDark.withValues(alpha: 0.04),
-                blurRadius: 14,
-                offset: const Offset(0, 4),
-              ),
-            ],
+        child: InkWell(
+          onTap: onTap,
+          onHighlightChanged: onPressed,
+          borderRadius: BorderRadius.circular(18),
+          child: Container(
+            padding: padding,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: AppColors.borderGray),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.navyDark.withValues(alpha: 0.04),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: child,
           ),
-          child: child,
         ),
       ),
     );

@@ -1,3 +1,4 @@
+import 'package:q_smart/core/widgets/effects.dart';
 import 'package:q_smart/core/theme/app_colors.dart';
 import 'package:flutter/material.dart' hide Text;
 import 'package:q_smart/core/data/app_db.dart';
@@ -38,8 +39,7 @@ class EditPropertyPage extends StatefulWidget {
   State<EditPropertyPage> createState() => _EditPropertyPageState();
 }
 
-class _EditPropertyPageState extends State<EditPropertyPage>
-    with SingleTickerProviderStateMixin {
+class _EditPropertyPageState extends State<EditPropertyPage> {
   late TextEditingController cityController;
   late TextEditingController districtController;
   late TextEditingController ownerNameController;
@@ -50,10 +50,6 @@ class _EditPropertyPageState extends State<EditPropertyPage>
   String? _propertyType;
 
   bool isLoading = false;
-
-  late AnimationController _controller;
-  late Animation<double> _fadeAnimation;
-  late Animation<Offset> _slideAnimation;
 
   @override
   void initState() {
@@ -78,30 +74,6 @@ class _EditPropertyPageState extends State<EditPropertyPage>
     // العقارات القديمة قد لا تحتوي على نوع
     final savedType = widget.data['propertyType'];
     _propertyType = _propertyTypes.contains(savedType) ? savedType : null;
-
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(
-        milliseconds: 900,
-      ),
-    );
-
-    _fadeAnimation = CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeInOut,
-    );
-
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.06),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: Curves.easeOutCubic,
-      ),
-    );
-
-    _controller.forward();
   }
 
   @override
@@ -110,8 +82,6 @@ class _EditPropertyPageState extends State<EditPropertyPage>
     districtController.dispose();
     ownerNameController.dispose();
     phoneController.dispose();
-
-    _controller.dispose();
 
     super.dispose();
   }
@@ -171,6 +141,7 @@ class _EditPropertyPageState extends State<EditPropertyPage>
       }
 
       if (mounted) {
+        Fx.success(context);
         _showSnack(
           "تم تحديث العقار بنجاح ✓",
           Colors.green.shade700,
@@ -339,252 +310,246 @@ class _EditPropertyPageState extends State<EditPropertyPage>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _C.whiteBg,
-      body: FadeTransition(
-        opacity: _fadeAnimation,
-        child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 24,
-              vertical: 20,
-            ),
-            child: SlideTransition(
-              position: _slideAnimation,
-              child: Column(
-                children: [
-                  // زر الرجوع
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: GestureDetector(
-                      onTap: () => Navigator.pop(context),
-                      child: Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: _C.whiteCard,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: _C.borderGray,
-                          ),
-                        ),
-                        child: const Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          color: _C.textDark,
-                          size: 18,
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  // الشعار
-                  Container(
-                    width: 82,
-                    height: 82,
-                    decoration: BoxDecoration(
-                      color: _C.goldPrimary,
-                      borderRadius: BorderRadius.circular(22),
-                      boxShadow: [
-                        BoxShadow(
-                          color: _C.goldPrimary.withValues(alpha: 0.40),
-                          blurRadius: 22,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
-                    ),
-                    child: const Icon(
-                      Icons.add_business_rounded,
-                      size: 42,
-                      color: Color(0xFF4A3000),
-                    ),
-                  ),
-
-                  const SizedBox(height: 18),
-
-                  // العنوان
-                  const Text(
-                    "تعديل العقار",
-                    style: TextStyle(
-                      fontSize: 30,
-                      fontWeight: FontWeight.w900,
-                      color: _C.textDark,
-                    ),
-                  ),
-
-                  const SizedBox(height: 6),
-
-                  const Text(
-                    "قم بتعديل بيانات العقار وحفظها",
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: _C.textSub,
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-
-                  const SizedBox(height: 32),
-
-                  // البطاقة
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(
-                      22,
-                      26,
-                      22,
-                      22,
-                    ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 24,
+            vertical: 20,
+          ),
+          child: Column(
+            children: [
+              // زر الرجوع
+              Align(
+                alignment: Alignment.centerRight,
+                child: GestureDetector(
+                  onTap: () => Navigator.pop(context),
+                  child: Container(
+                    padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       color: _C.whiteCard,
-                      borderRadius: BorderRadius.circular(26),
+                      borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: _C.borderGray,
-                        width: 1,
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.07),
-                          blurRadius: 28,
-                          offset: const Offset(0, 10),
-                        ),
-                      ],
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
+                    child: const Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      color: _C.textDark,
+                      size: 18,
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 24),
+
+              // الشعار
+              Container(
+                width: 82,
+                height: 82,
+                decoration: BoxDecoration(
+                  color: _C.goldPrimary,
+                  borderRadius: BorderRadius.circular(22),
+                  boxShadow: [
+                    BoxShadow(
+                      color: _C.goldPrimary.withValues(alpha: 0.40),
+                      blurRadius: 22,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
+                ),
+                child: const Icon(
+                  Icons.add_business_rounded,
+                  size: 42,
+                  color: Color(0xFF4A3000),
+                ),
+              ),
+
+              const SizedBox(height: 18),
+
+              // العنوان
+              const Text(
+                "تعديل العقار",
+                style: TextStyle(
+                  fontSize: 30,
+                  fontWeight: FontWeight.w900,
+                  color: _C.textDark,
+                ),
+              ),
+
+              const SizedBox(height: 6),
+
+              const Text(
+                "قم بتعديل بيانات العقار وحفظها",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: _C.textSub,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+
+              const SizedBox(height: 32),
+
+              // البطاقة
+              Container(
+                padding: const EdgeInsets.fromLTRB(
+                  22,
+                  26,
+                  22,
+                  22,
+                ),
+                decoration: BoxDecoration(
+                  color: _C.whiteCard,
+                  borderRadius: BorderRadius.circular(26),
+                  border: Border.all(
+                    color: _C.borderGray,
+                    width: 1,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.07),
+                      blurRadius: 28,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    // عنوان البطاقة
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        // عنوان البطاقة
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 6,
-                              ),
-                              decoration: BoxDecoration(
-                                color: _C.goldPrimary,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: const Text(
-                                "تعديل",
-                                style: TextStyle(
-                                  color: _C.goldText,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ),
-                            const Text(
-                              "بيانات العقار",
-                              style: TextStyle(
-                                color: _C.textDark,
-                                fontSize: 22,
-                                fontWeight: FontWeight.w900,
-                              ),
-                            ),
-                          ],
-                        ),
-
-                        const SizedBox(height: 6),
-
-                        const Align(
-                          alignment: Alignment.centerRight,
-                          child: Text(
-                            "قم بتعديل تفاصيل العقار",
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _C.goldPrimary,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: const Text(
+                            "تعديل",
                             style: TextStyle(
-                              color: _C.textSub,
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w500,
+                              color: _C.goldText,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
                             ),
                           ),
                         ),
-
-                        const SizedBox(height: 22),
-
-                        buildField(
-                          hint: "المدينة",
-                          icon: Icons.location_city,
-                          controller: cityController,
+                        const Text(
+                          "بيانات العقار",
+                          style: TextStyle(
+                            color: _C.textDark,
+                            fontSize: 22,
+                            fontWeight: FontWeight.w900,
+                          ),
                         ),
-
-                        buildPropertyTypeDropdown(),
-
-                        buildField(
-                          hint: "الحي",
-                          icon: Icons.map,
-                          controller: districtController,
-                        ),
-
-                        buildField(
-                          hint: "اسم المالك",
-                          icon: Icons.person,
-                          controller: ownerNameController,
-                        ),
-
-                        buildField(
-                          hint: "رقم الجوال",
-                          icon: Icons.phone,
-                          controller: phoneController,
-                        ),
-
-                        const SizedBox(height: 24),
-
-                        // زر الحفظ
-                        isLoading
-                            ? const Center(
-                                child: SizedBox(
-                                  width: 28,
-                                  height: 28,
-                                  child: CircularProgressIndicator(
-                                    color: _C.goldPrimary,
-                                    strokeWidth: 2.5,
-                                  ),
-                                ),
-                              )
-                            : GestureDetector(
-                                onTap: updateProperty,
-                                child: Container(
-                                  width: double.infinity,
-                                  height: 54,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(14),
-                                    color: _C.goldPrimary,
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: _C.goldPrimary
-                                            .withValues(alpha: 0.40),
-                                        blurRadius: 18,
-                                        offset: const Offset(0, 7),
-                                      ),
-                                    ],
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: const [
-                                      Icon(
-                                        Icons.save_rounded,
-                                        color: _C.goldText,
-                                        size: 20,
-                                      ),
-                                      SizedBox(width: 10),
-                                      Text(
-                                        "حفظ التعديلات",
-                                        style: TextStyle(
-                                          fontSize: 17,
-                                          fontWeight: FontWeight.w900,
-                                          color: _C.goldText,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
                       ],
                     ),
-                  ),
 
-                  const SizedBox(height: 30),
-                ],
+                    const SizedBox(height: 6),
+
+                    const Align(
+                      alignment: Alignment.centerRight,
+                      child: Text(
+                        "قم بتعديل تفاصيل العقار",
+                        style: TextStyle(
+                          color: _C.textSub,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 22),
+
+                    buildField(
+                      hint: "المدينة",
+                      icon: Icons.location_city,
+                      controller: cityController,
+                    ),
+
+                    buildPropertyTypeDropdown(),
+
+                    buildField(
+                      hint: "الحي",
+                      icon: Icons.map,
+                      controller: districtController,
+                    ),
+
+                    buildField(
+                      hint: "اسم المالك",
+                      icon: Icons.person,
+                      controller: ownerNameController,
+                    ),
+
+                    buildField(
+                      hint: "رقم الجوال",
+                      icon: Icons.phone,
+                      controller: phoneController,
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    // زر الحفظ
+                    isLoading
+                        ? const Center(
+                            child: SizedBox(
+                              width: 28,
+                              height: 28,
+                              child: CircularProgressIndicator(
+                                color: _C.goldPrimary,
+                                strokeWidth: 2.5,
+                              ),
+                            ),
+                          )
+                        : GestureDetector(
+                            onTap: updateProperty,
+                            child: Container(
+                              width: double.infinity,
+                              height: 54,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(14),
+                                color: _C.goldPrimary,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color:
+                                        _C.goldPrimary.withValues(alpha: 0.40),
+                                    blurRadius: 18,
+                                    offset: const Offset(0, 7),
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: const [
+                                  Icon(
+                                    Icons.save_rounded,
+                                    color: _C.goldText,
+                                    size: 20,
+                                  ),
+                                  SizedBox(width: 10),
+                                  Text(
+                                    "حفظ التعديلات",
+                                    style: TextStyle(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.w900,
+                                      color: _C.goldText,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                  ],
+                ),
               ),
-            ),
+
+              const SizedBox(height: 30),
+            ],
           ),
         ),
       ),

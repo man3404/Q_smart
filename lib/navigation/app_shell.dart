@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' hide Text;
 
+import 'package:q_smart/core/widgets/effects.dart';
 import 'package:q_smart/core/theme/app_colors.dart';
 import 'package:q_smart/features/home/pages/home_page.dart';
 import 'package:q_smart/navigation/app_destinations.dart';
@@ -35,6 +36,9 @@ class AppShellState extends State<AppShell> {
 
   late String _currentId = widget.initialId;
   final Map<String, GlobalKey<NavigatorState>> _navKeys = {};
+
+  /// لكل تبويب حركة صور خاصة به (كبر صورة العقار عند فتحه)
+  final Map<String, List<NavigatorObserver>> _heroObservers = {};
   final Set<String> _visited = {};
   bool _sidebarCollapsed = false;
 
@@ -173,16 +177,20 @@ class AppShellState extends State<AppShell> {
             offstage: id != activeId,
             child: TickerMode(
               enabled: id == activeId,
-              child: Navigator(
-                key:
-                    _navKeys.putIfAbsent(id, () => GlobalKey<NavigatorState>()),
-                onGenerateRoute: (_) => _TabRootRoute(
-                  builder: id == moreId
-                      ? (_) => const MorePage()
-                      : _find(id)!.builder,
-                  onRootPop: () => _onTabRootPop(id),
-                ),
-              ),
+              child: FxTabFade(
+                  active: id == activeId,
+                  child: Navigator(
+                    key: _navKeys.putIfAbsent(
+                        id, () => GlobalKey<NavigatorState>()),
+                    observers: _heroObservers.putIfAbsent(
+                        id, () => [MaterialApp.createMaterialHeroController()]),
+                    onGenerateRoute: (_) => _TabRootRoute(
+                      builder: id == moreId
+                          ? (_) => const MorePage()
+                          : _find(id)!.builder,
+                      onRootPop: () => _onTabRootPop(id),
+                    ),
+                  )),
             ),
           ),
       ],

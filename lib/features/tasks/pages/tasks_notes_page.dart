@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart' hide Text;
 
+import 'package:q_smart/core/widgets/effects.dart';
 import 'package:q_smart/features/subscription/data/subscription_repository.dart';
 import 'package:q_smart/features/subscription/plan_limits.dart';
 import 'package:q_smart/core/theme/app_colors.dart';
@@ -132,7 +133,7 @@ class _TasksNotesPageState extends State<TasksNotesPage>
           return Center(child: Text('تعذر تحميل المهام\n${snap.error}'));
         }
         if (!snap.hasData) {
-          return const Center(child: CircularProgressIndicator());
+          return const FxSkeleton(maxWidth: 900);
         }
         final all = snap.data!;
         final open = all.where((t) => !t.isDone).toList()
@@ -149,7 +150,8 @@ class _TasksNotesPageState extends State<TasksNotesPage>
           _TaskFilter.done => done,
         };
 
-        return ListView(
+        return FxList(
+          child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 96),
           children: [
             PageWidth(
@@ -206,16 +208,17 @@ class _TasksNotesPageState extends State<TasksNotesPage>
                           : 'لا توجد مهام في "${_filter.label}"',
                     )
                   else
-                    for (final t in shown)
+                    for (final (i, t) in shown.indexed)
                       Padding(
+                        key: ValueKey(t.id),
                         padding: const EdgeInsets.only(bottom: 8),
-                        child: _TaskTile(task: t),
+                        child: FxAppear(index: i, child: _TaskTile(task: t)),
                       ),
                 ],
               ),
             ),
           ],
-        );
+        ));
       },
     );
   }
@@ -237,7 +240,7 @@ class _TasksNotesPageState extends State<TasksNotesPage>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('$value',
+                  FxCount(value,
                       style: TextStyle(
                           color: color,
                           fontSize: 18,
@@ -265,7 +268,7 @@ class _TasksNotesPageState extends State<TasksNotesPage>
           return Center(child: Text('تعذر تحميل الملاحظات\n${snap.error}'));
         }
         if (!snap.hasData) {
-          return const Center(child: CircularProgressIndicator());
+          return const FxSkeleton(maxWidth: 900);
         }
         final q = _noteSearch.text.trim();
         final notes = snap.data!
@@ -274,7 +277,8 @@ class _TasksNotesPageState extends State<TasksNotesPage>
         final pinned = notes.where((n) => n.isPinned).toList();
         final others = notes.where((n) => !n.isPinned).toList();
 
-        return ListView(
+        return FxList(
+          child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 96),
           children: [
             PageWidth(
@@ -317,7 +321,7 @@ class _TasksNotesPageState extends State<TasksNotesPage>
               ),
             ),
           ],
-        );
+        ));
       },
     );
   }
@@ -335,6 +339,7 @@ class _TaskTile extends StatelessWidget {
 
   void _complete(BuildContext context) {
     final next = TasksRepository.complete(task);
+    Fx.success(context);
     showAppSnack(
       context,
       task.isRecurring
@@ -655,10 +660,14 @@ class _NotesGrid extends StatelessWidget {
             Expanded(
               child: Column(
                 children: [
-                  for (final n in columns[ci])
+                  for (final (i, n) in columns[ci].indexed)
                     Padding(
+                      key: ValueKey(n.id),
                       padding: const EdgeInsets.only(bottom: 10),
-                      child: _NoteCard(note: n, onTap: () => onOpen(n)),
+                      child: FxAppear(
+                        index: i * cols + ci,
+                        child: _NoteCard(note: n, onTap: () => onOpen(n)),
+                      ),
                     ),
                 ],
               ),

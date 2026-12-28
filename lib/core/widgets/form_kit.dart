@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:hijri/hijri_calendar.dart';
 
+import 'package:q_smart/core/widgets/effects.dart';
 import 'package:q_smart/core/theme/app_colors.dart';
 import 'package:q_smart/core/l10n/l10n.dart';
 
@@ -900,35 +901,43 @@ class FormActionBar extends StatelessWidget {
                     flex: 3,
                     child: SizedBox(
                       height: 52,
-                      child: FilledButton(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.goldPrimary,
-                          disabledBackgroundColor:
-                              AppColors.goldPrimary.withValues(alpha: 0.6),
-                          foregroundColor: AppColors.navyDark,
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14)),
+                      child: FxTouch(
+                        enabled: !loading,
+                        child: FilledButton(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: AppColors.goldPrimary,
+                            disabledBackgroundColor:
+                                AppColors.goldPrimary.withValues(alpha: 0.6),
+                            foregroundColor: AppColors.navyDark,
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14)),
+                          ),
+                          onPressed: loading
+                              ? null
+                              : () {
+                                  Fx.tap();
+                                  onPressed();
+                                },
+                          child: loading
+                              ? const SizedBox(
+                                  width: 22,
+                                  height: 22,
+                                  child: CircularProgressIndicator(
+                                      strokeWidth: 2.5,
+                                      color: AppColors.navyDark),
+                                )
+                              : Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(icon, size: 20),
+                                    const SizedBox(width: 8),
+                                    Text(label,
+                                        style: const TextStyle(
+                                            fontWeight: FontWeight.w800,
+                                            fontSize: 16)),
+                                  ],
+                                ),
                         ),
-                        onPressed: loading ? null : onPressed,
-                        child: loading
-                            ? const SizedBox(
-                                width: 22,
-                                height: 22,
-                                child: CircularProgressIndicator(
-                                    strokeWidth: 2.5,
-                                    color: AppColors.navyDark),
-                              )
-                            : Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(icon, size: 20),
-                                  const SizedBox(width: 8),
-                                  Text(label,
-                                      style: const TextStyle(
-                                          fontWeight: FontWeight.w800,
-                                          fontSize: 16)),
-                                ],
-                              ),
                       ),
                     ),
                   ),

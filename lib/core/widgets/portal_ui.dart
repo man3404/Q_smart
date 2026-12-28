@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 
+import 'package:q_smart/core/widgets/effects.dart';
 import 'package:q_smart/core/theme/app_colors.dart';
 import 'package:q_smart/core/utils/formatters.dart';
 import 'package:q_smart/core/widgets/app_widgets.dart';
@@ -563,44 +564,53 @@ class PortalButton extends StatelessWidget {
     return SizedBox(
       height: height,
       width: double.infinity,
-      child: FilledButton(
-        onPressed: loading ? null : onPressed,
-        style: ButtonStyle(
-          backgroundColor: WidgetStateProperty.resolveWith((states) {
-            if (states.contains(WidgetState.disabled)) {
-              return AppColors.navyDark.withValues(alpha: loading ? 0.9 : 0.45);
-            }
-            if (states.contains(WidgetState.hovered) ||
-                states.contains(WidgetState.pressed)) {
-              return AppColors.navyHover;
-            }
-            return AppColors.navyDark;
-          }),
-          foregroundColor: WidgetStateProperty.all(Colors.white),
-          overlayColor:
-              WidgetStateProperty.all(Colors.white.withValues(alpha: 0.06)),
-          elevation: WidgetStateProperty.all(0),
-          shape: WidgetStateProperty.all(
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      child: FxTouch(
+        enabled: !loading && onPressed != null,
+        child: FilledButton(
+          onPressed: loading || onPressed == null
+              ? null
+              : () {
+                  Fx.tap();
+                  onPressed!();
+                },
+          style: ButtonStyle(
+            backgroundColor: WidgetStateProperty.resolveWith((states) {
+              if (states.contains(WidgetState.disabled)) {
+                return AppColors.navyDark
+                    .withValues(alpha: loading ? 0.9 : 0.45);
+              }
+              if (states.contains(WidgetState.hovered) ||
+                  states.contains(WidgetState.pressed)) {
+                return AppColors.navyHover;
+              }
+              return AppColors.navyDark;
+            }),
+            foregroundColor: WidgetStateProperty.all(Colors.white),
+            overlayColor:
+                WidgetStateProperty.all(Colors.white.withValues(alpha: 0.06)),
+            elevation: WidgetStateProperty.all(0),
+            shape: WidgetStateProperty.all(
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            ),
           ),
+          child: loading
+              ? const SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(
+                    color: Colors.white,
+                    strokeWidth: 2.4,
+                  ),
+                )
+              : Text(
+                  label,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
         ),
-        child: loading
-            ? const SizedBox(
-                width: 22,
-                height: 22,
-                child: CircularProgressIndicator(
-                  color: Colors.white,
-                  strokeWidth: 2.4,
-                ),
-              )
-            : Text(
-                label,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
       ),
     );
   }
@@ -710,33 +720,38 @@ class _PortalCardState extends State<PortalCard> {
   Widget build(BuildContext context) {
     final active = widget.onTap != null && (_hover || _pressed);
     final radius = BorderRadius.circular(widget.radius);
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 150),
-      decoration: BoxDecoration(
-        color: active ? AppColors.tileHoverBg : widget.color,
-        borderRadius: radius,
-        border: Border.all(
-          color: active ? AppColors.tileHoverBorder : widget.borderColor,
-          width: widget.borderWidth,
-        ),
-        boxShadow: widget.shadow
-            ? const [
-                BoxShadow(
-                  color: Color(0x0F0D233A),
-                  blurRadius: 16,
-                  offset: Offset(0, 5),
-                ),
-              ]
-            : null,
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
+    return FxPress(
+      builder: (context, onPressed) => AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        decoration: BoxDecoration(
+          color: active ? AppColors.tileHoverBg : widget.color,
           borderRadius: radius,
-          onTap: widget.onTap,
-          onHover: (h) => setState(() => _hover = h),
-          onHighlightChanged: (h) => setState(() => _pressed = h),
-          child: Padding(padding: widget.padding, child: widget.child),
+          border: Border.all(
+            color: active ? AppColors.tileHoverBorder : widget.borderColor,
+            width: widget.borderWidth,
+          ),
+          boxShadow: widget.shadow
+              ? const [
+                  BoxShadow(
+                    color: Color(0x0F0D233A),
+                    blurRadius: 16,
+                    offset: Offset(0, 5),
+                  ),
+                ]
+              : null,
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: radius,
+            onTap: widget.onTap,
+            onHover: (h) => setState(() => _hover = h),
+            onHighlightChanged: (h) {
+              onPressed(h);
+              setState(() => _pressed = h);
+            },
+            child: Padding(padding: widget.padding, child: widget.child),
+          ),
         ),
       ),
     );
@@ -877,7 +892,8 @@ class PortalGrid extends StatelessWidget {
         spacing: spacing,
         runSpacing: spacing,
         children: [
-          for (final child in children) SizedBox(width: w, child: child),
+          for (final (i, child) in children.indexed)
+            SizedBox(width: w, child: FxAppear(index: i, child: child)),
         ],
       );
     });

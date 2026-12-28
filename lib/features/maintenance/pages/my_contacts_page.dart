@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' hide Text;
 
+import 'package:q_smart/core/widgets/effects.dart';
 import 'package:q_smart/core/theme/app_colors.dart';
 import 'package:q_smart/core/utils/contact_launcher.dart';
 import 'package:q_smart/core/widgets/app_widgets.dart';
@@ -35,8 +36,8 @@ class _MyContactsTabState extends State<MyContactsTab> {
     super.dispose();
   }
 
-  void _openForm([MyContact? c]) => Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => MyContactFormPage(contact: c)));
+  void _openForm([MyContact? c]) => Navigator.of(context)
+      .push(MaterialPageRoute(builder: (_) => MyContactFormPage(contact: c)));
 
   List<MyContact> _apply(List<MyContact> all) {
     final q = _search.text.trim();
@@ -73,7 +74,7 @@ class _MyContactsTabState extends State<MyContactsTab> {
             return Center(child: Text('تعذر التحميل\n${snap.error}'));
           }
           if (!snap.hasData) {
-            return const Center(child: CircularProgressIndicator());
+            return const FxSkeleton(maxWidth: 820);
           }
           final all = snap.data!;
           final shown = _apply(all);
@@ -444,6 +445,7 @@ class _MyContactFormPageState extends State<MyContactFormPage> {
         ));
       }
       if (!mounted) return;
+      Fx.success(context);
       showAppSnack(context, 'تم الحفظ في جهاتي', color: FormColors.green);
       Navigator.of(context).pop();
     } catch (e) {
@@ -557,7 +559,8 @@ class _MyContactFormPageState extends State<MyContactFormPage> {
                   AppTextField(
                     controller: _notes,
                     label: 'ملاحظات',
-                    hint: 'مثال: سعره مناسب، يشتغل بعد العصر، اشتغل في عمارة النرجس',
+                    hint:
+                        'مثال: سعره مناسب، يشتغل بعد العصر، اشتغل في عمارة النرجس',
                     icon: Icons.notes_rounded,
                     maxLines: 4,
                   ),

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart' hide Text;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:q_smart/core/widgets/effects.dart';
 import 'package:q_smart/core/data/app_db.dart';
 import 'package:hijri/hijri_calendar.dart';
 
@@ -25,8 +26,7 @@ class PropertiesPage extends StatefulWidget {
   State<PropertiesPage> createState() => _PropertiesPageState();
 }
 
-class _PropertiesPageState extends State<PropertiesPage>
-    with SingleTickerProviderStateMixin {
+class _PropertiesPageState extends State<PropertiesPage> {
   String get _userId => FirebaseAuth.instance.currentUser?.uid ?? '';
   final TextEditingController _searchController = TextEditingController();
 
@@ -88,36 +88,17 @@ class _PropertiesPageState extends State<PropertiesPage>
     });
   }
 
-  late AnimationController _pulseController;
-  late Animation<double> _pulseAnimation;
-
   @override
   void initState() {
     super.initState();
 
     _listenSharedData();
-
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2500),
-    )..repeat(reverse: true);
-
-    _pulseAnimation = Tween<double>(
-      begin: 0.88,
-      end: 1.0,
-    ).animate(
-      CurvedAnimation(
-        parent: _pulseController,
-        curve: Curves.easeInOut,
-      ),
-    );
   }
 
   @override
   void dispose() {
     _apartmentsSub?.cancel();
     _contractsSub?.cancel();
-    _pulseController.dispose();
     _searchController.dispose();
     super.dispose();
   }
@@ -431,214 +412,224 @@ class _PropertiesPageState extends State<PropertiesPage>
               final occupancy =
                   totalUnits == 0 ? 0.0 : rentedUnits / totalUnits;
 
-              return _raised(
-                margin: const EdgeInsets.only(bottom: 16),
-                edge: neutral
-                    ? const Color(0xFFC9C9C9)
-                    : Color.alphaBlend(
-                        accent.withValues(alpha: 0.60), AppColors.whiteCard),
-                child: Container(
-                  decoration: BoxDecoration(
-                    // الكرت بلونه الطبيعي، والحالة تظهر في الإطار فقط
-                    color: AppColors.whiteCard,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(
-                      color: neutral
-                          ? const Color(0xFFD6D6D6)
-                          : accent.withValues(alpha: 0.55),
-                      width: 1.6,
+              return FxPress(
+                builder: (context, onPressed) => _raised(
+                  margin: const EdgeInsets.only(bottom: 16),
+                  edge: neutral
+                      ? const Color(0xFFC9C9C9)
+                      : Color.alphaBlend(
+                          accent.withValues(alpha: 0.60), AppColors.whiteCard),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      // الكرت بلونه الطبيعي، والحالة تظهر في الإطار فقط
+                      color: AppColors.whiteCard,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: neutral
+                            ? const Color(0xFFD6D6D6)
+                            : accent.withValues(alpha: 0.55),
+                        width: 1.6,
+                      ),
                     ),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(18),
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        onTap: openDetails,
-                        splashColor:
-                            AppColors.goldPrimary.withValues(alpha: 0.10),
-                        highlightColor:
-                            AppColors.goldPrimary.withValues(alpha: 0.05),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Container(height: 4, color: accent),
-                            Padding(
-                              padding: const EdgeInsets.all(14),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  // ── الرأس ──
-                                  Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Builder(builder: (context) {
-                                        final imgSize =
-                                            Responsive.isMobile(context)
-                                                ? 76.0
-                                                : 88.0;
-                                        return ClipRRect(
-                                          borderRadius:
-                                              BorderRadius.circular(14),
-                                          child: imageUrl.isNotEmpty
-                                              ? Image.network(
-                                                  imageUrl,
-                                                  width: imgSize,
-                                                  height: imgSize,
-                                                  fit: BoxFit.cover,
-                                                  errorBuilder: (_, __, ___) =>
-                                                      _placeholderImage(
-                                                          imgSize),
-                                                )
-                                              : _placeholderImage(imgSize),
-                                        );
-                                      }),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              propertyName.isNotEmpty
-                                                  ? propertyName
-                                                  : 'عقار',
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(
-                                                color: AppColors.textDark,
-                                                fontSize: 17,
-                                                fontWeight: FontWeight.w800,
-                                              ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(18),
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: openDetails,
+                          onHighlightChanged: onPressed,
+                          splashColor:
+                              AppColors.goldPrimary.withValues(alpha: 0.10),
+                          highlightColor:
+                              AppColors.goldPrimary.withValues(alpha: 0.05),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Container(height: 4, color: accent),
+                              Padding(
+                                padding: const EdgeInsets.all(14),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    // ── الرأس ──
+                                    Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Builder(builder: (context) {
+                                          final imgSize =
+                                              Responsive.isMobile(context)
+                                                  ? 76.0
+                                                  : 88.0;
+                                          return Hero(
+                                            tag: 'property-image-$propertyId',
+                                            child: ClipRRect(
+                                              borderRadius:
+                                                  BorderRadius.circular(14),
+                                              child: imageUrl.isNotEmpty
+                                                  ? Image.network(
+                                                      imageUrl,
+                                                      width: imgSize,
+                                                      height: imgSize,
+                                                      fit: BoxFit.cover,
+                                                      errorBuilder:
+                                                          (_, __, ___) =>
+                                                              _placeholderImage(
+                                                                  imgSize),
+                                                    )
+                                                  : _placeholderImage(imgSize),
                                             ),
-                                            if (district.isNotEmpty) ...[
-                                              const SizedBox(height: 3),
-                                              _iconLine(
-                                                  Icons.location_on_outlined,
-                                                  district),
+                                          );
+                                        }),
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                propertyName.isNotEmpty
+                                                    ? propertyName
+                                                    : 'عقار',
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(
+                                                  color: AppColors.textDark,
+                                                  fontSize: 17,
+                                                  fontWeight: FontWeight.w800,
+                                                ),
+                                              ),
+                                              if (district.isNotEmpty) ...[
+                                                const SizedBox(height: 3),
+                                                _iconLine(
+                                                    Icons.location_on_outlined,
+                                                    district),
+                                              ],
+                                              if (ownerName.isNotEmpty) ...[
+                                                const SizedBox(height: 2),
+                                                _iconLine(
+                                                    Icons
+                                                        .person_outline_rounded,
+                                                    ownerName),
+                                              ],
+                                              const SizedBox(height: 8),
+                                              _propStatusPill(statusText,
+                                                  statusIcon, accent),
                                             ],
-                                            if (ownerName.isNotEmpty) ...[
-                                              const SizedBox(height: 2),
-                                              _iconLine(
-                                                  Icons.person_outline_rounded,
-                                                  ownerName),
-                                            ],
-                                            const SizedBox(height: 8),
-                                            _propStatusPill(
-                                                statusText, statusIcon, accent),
-                                          ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+
+                                    // ── الإحصائيات ──
+                                    const SizedBox(height: 14),
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: _propStat(
+                                              Icons.apartment_rounded,
+                                              '$totalUnits',
+                                              'الوحدات',
+                                              AppColors.textDark),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: _propStat(
+                                              Icons.people_alt_rounded,
+                                              '$rentedUnits',
+                                              'مؤجرة',
+                                              const Color(0xFF16A34A)),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: _propStat(
+                                              Icons.door_front_door_rounded,
+                                              '$vacantUnits',
+                                              'شاغرة',
+                                              vacantUnits > 0
+                                                  ? const Color(0xFFEA580C)
+                                                  : AppColors.textSub),
+                                        ),
+                                      ],
+                                    ),
+
+                                    // ── نسبة الإشغال ──
+                                    if (totalUnits > 0) ...[
+                                      const SizedBox(height: 12),
+                                      Row(
+                                        children: [
+                                          const Text('نسبة الإشغال',
+                                              style: TextStyle(
+                                                  color: AppColors.textSub,
+                                                  fontSize: 11.5,
+                                                  fontWeight: FontWeight.w600)),
+                                          const Spacer(),
+                                          Text('${(occupancy * 100).round()}٪',
+                                              style: const TextStyle(
+                                                  color: AppColors.textDark,
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w800)),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 6),
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(6),
+                                        child: FxBar(
+                                          value: occupancy,
+                                          height: 7,
+                                          background: AppColors.borderGray,
+                                          color: AppColors.goldPrimary,
                                         ),
                                       ),
                                     ],
-                                  ),
 
-                                  // ── الإحصائيات ──
-                                  const SizedBox(height: 14),
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: _propStat(
-                                            Icons.apartment_rounded,
-                                            '$totalUnits',
-                                            'الوحدات',
-                                            AppColors.textDark),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: _propStat(
-                                            Icons.people_alt_rounded,
-                                            '$rentedUnits',
-                                            'مؤجرة',
-                                            const Color(0xFF16A34A)),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: _propStat(
-                                            Icons.door_front_door_rounded,
-                                            '$vacantUnits',
-                                            'شاغرة',
-                                            vacantUnits > 0
-                                                ? const Color(0xFFEA580C)
-                                                : AppColors.textSub),
-                                      ),
-                                    ],
-                                  ),
-
-                                  // ── نسبة الإشغال ──
-                                  if (totalUnits > 0) ...[
-                                    const SizedBox(height: 12),
+                                    // ── التذييل ──
+                                    Container(
+                                      height: 1,
+                                      margin: const EdgeInsets.symmetric(
+                                          vertical: 12),
+                                      color: neutral
+                                          ? AppColors.borderGray
+                                          : accent.withValues(alpha: 0.20),
+                                    ),
                                     Row(
                                       children: [
-                                        const Text('نسبة الإشغال',
+                                        const Text('عرض الشقق',
                                             style: TextStyle(
-                                                color: AppColors.textSub,
-                                                fontSize: 11.5,
-                                                fontWeight: FontWeight.w600)),
-                                        const Spacer(),
-                                        Text('${(occupancy * 100).round()}٪',
-                                            style: const TextStyle(
-                                                color: AppColors.textDark,
-                                                fontSize: 12,
+                                                color: _goldDark,
+                                                fontSize: 13.5,
                                                 fontWeight: FontWeight.w800)),
+                                        const SizedBox(width: 2),
+                                        const Icon(Icons.chevron_left_rounded,
+                                            color: _goldDark, size: 20),
+                                        const Spacer(),
+                                        _cardIconBtn(
+                                          icon: Icons.edit_rounded,
+                                          color: const Color(0xFF2563EB),
+                                          tooltip: tr('تعديل'),
+                                          onTap: () => _go(EditPropertyPage(
+                                              propertyId: propertyId,
+                                              data: data)),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        _cardIconBtn(
+                                          icon: Icons.more_horiz_rounded,
+                                          color: AppColors.textBody,
+                                          tooltip: tr('خيارات'),
+                                          onTap: () => _showPropertyMenu(
+                                              context,
+                                              propertyId,
+                                              propertyName,
+                                              data),
+                                        ),
                                       ],
                                     ),
-                                    const SizedBox(height: 6),
-                                    ClipRRect(
-                                      borderRadius: BorderRadius.circular(6),
-                                      child: LinearProgressIndicator(
-                                        value: occupancy,
-                                        minHeight: 7,
-                                        backgroundColor: AppColors.borderGray,
-                                        valueColor:
-                                            const AlwaysStoppedAnimation<Color>(
-                                                AppColors.goldPrimary),
-                                      ),
-                                    ),
                                   ],
-
-                                  // ── التذييل ──
-                                  Container(
-                                    height: 1,
-                                    margin: const EdgeInsets.symmetric(
-                                        vertical: 12),
-                                    color: neutral
-                                        ? AppColors.borderGray
-                                        : accent.withValues(alpha: 0.20),
-                                  ),
-                                  Row(
-                                    children: [
-                                      const Text('عرض الشقق',
-                                          style: TextStyle(
-                                              color: _goldDark,
-                                              fontSize: 13.5,
-                                              fontWeight: FontWeight.w800)),
-                                      const SizedBox(width: 2),
-                                      const Icon(Icons.chevron_left_rounded,
-                                          color: _goldDark, size: 20),
-                                      const Spacer(),
-                                      _cardIconBtn(
-                                        icon: Icons.edit_rounded,
-                                        color: const Color(0xFF2563EB),
-                                        tooltip: tr('تعديل'),
-                                        onTap: () => _go(EditPropertyPage(
-                                            propertyId: propertyId,
-                                            data: data)),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      _cardIconBtn(
-                                        icon: Icons.more_horiz_rounded,
-                                        color: AppColors.textBody,
-                                        tooltip: tr('خيارات'),
-                                        onTap: () => _showPropertyMenu(context,
-                                            propertyId, propertyName, data),
-                                      ),
-                                    ],
-                                  ),
-                                ],
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -1239,14 +1230,7 @@ class _PropertiesPageState extends State<PropertiesPage>
                           }
                           if (snapshot.connectionState ==
                               ConnectionState.waiting) {
-                            return const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 40),
-                              child: Center(
-                                child: CircularProgressIndicator(
-                                    color: AppColors.goldPrimary,
-                                    strokeWidth: 2.5),
-                              ),
-                            );
+                            return const FxSkeleton(count: 3);
                           }
                           final search =
                               _searchController.text.trim().toLowerCase();
@@ -1275,7 +1259,7 @@ class _PropertiesPageState extends State<PropertiesPage>
                                 large: 28,
                               ),
                             ),
-                            child: _buildPropertyGrid(docs),
+                            child: FxList(child: _buildPropertyGrid(docs)),
                           );
                         },
                       ),
@@ -1304,20 +1288,26 @@ class _PropertiesPageState extends State<PropertiesPage>
         columns = 2;
       }
 
-      Widget cardFor(QueryDocumentSnapshot doc) {
+      Widget cardFor(int index, QueryDocumentSnapshot doc) {
         final data = doc.data() as Map<String, dynamic>;
-        return buildPropertyCard(
-          propertyId: doc.id,
-          propertyName: data['city'] ?? '',
-          district: data['district'] ?? '',
-          owner: data['owner'] ?? '',
-          phone: data['phone'] ?? '',
-          data: data,
+        return FxAppear(
+          key: ValueKey(doc.id),
+          index: index,
+          child: buildPropertyCard(
+            propertyId: doc.id,
+            propertyName: data['city'] ?? '',
+            district: data['district'] ?? '',
+            owner: data['owner'] ?? '',
+            phone: data['phone'] ?? '',
+            data: data,
+          ),
         );
       }
 
       if (columns == 1) {
-        return Column(children: docs.map(cardFor).toList());
+        return Column(children: [
+          for (final (i, doc) in docs.indexed) cardFor(i, doc),
+        ]);
       }
 
       const spacing = 14.0;
@@ -1328,9 +1318,10 @@ class _PropertiesPageState extends State<PropertiesPage>
         alignment: WrapAlignment.start,
         spacing: spacing,
         runSpacing: 0,
-        children: docs
-            .map((doc) => SizedBox(width: cardWidth, child: cardFor(doc)))
-            .toList(),
+        children: [
+          for (final (i, doc) in docs.indexed)
+            SizedBox(width: cardWidth, child: cardFor(i, doc)),
+        ],
       );
     });
   }
@@ -1560,8 +1551,8 @@ class _PropertiesPageState extends State<PropertiesPage>
             maxLines: 2,
           ),
           const SizedBox(height: 2),
-          Text(
-            value,
+          FxCount(
+            int.tryParse(value) ?? 0,
             style: const TextStyle(
               color: AppColors.textDark,
               fontSize: 18,
@@ -1918,8 +1909,8 @@ class _PropertiesPageState extends State<PropertiesPage>
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          ScaleTransition(
-            scale: _pulseAnimation,
+          FxAppear(
+            zoom: true,
             child: Container(
               padding: EdgeInsets.all(Responsive.padding(context,
                   small: 28, medium: 32, large: 36)),

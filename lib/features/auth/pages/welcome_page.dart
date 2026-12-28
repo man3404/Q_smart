@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 
+import 'package:q_smart/core/widgets/effects.dart';
 import 'package:q_smart/core/services/portal_session.dart';
 import 'package:q_smart/core/theme/app_colors.dart';
 import 'package:q_smart/core/widgets/portal_ui.dart';
@@ -47,36 +48,44 @@ class WelcomePage extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            RoleOptionCard(
-                              emoji: '🏠',
-                              title: 'مالك عقار أو مكتب',
-                              subtitle:
-                                  'إدارة العقارات، المصروفات، وتأجير الوحدات',
-                              onTap: () => _push(context, const LoginPage()),
-                            ),
+                            FxAppear(
+                                index: 4,
+                                child: RoleOptionCard(
+                                  emoji: '🏠',
+                                  title: 'مالك عقار أو مكتب',
+                                  subtitle:
+                                      'إدارة العقارات، المصروفات، وتأجير الوحدات',
+                                  onTap: () =>
+                                      _push(context, const LoginPage()),
+                                )),
                             const SizedBox(height: 22),
-                            RoleOptionCard(
-                              emoji: '🔑',
-                              title: 'دخول كمستأجر',
-                              subtitle: 'متابعة العقود، الدفعات، وطلبات الصيانة',
-                              onTap: () => _push(
-                                context,
-                                const PhoneOtpLoginPage(
-                                    role: PortalRole.tenant),
-                              ),
-                            ),
+                            FxAppear(
+                                index: 5,
+                                child: RoleOptionCard(
+                                  emoji: '🔑',
+                                  title: 'دخول كمستأجر',
+                                  subtitle:
+                                      'متابعة العقود، الدفعات، وطلبات الصيانة',
+                                  onTap: () => _push(
+                                    context,
+                                    const PhoneOtpLoginPage(
+                                        role: PortalRole.tenant),
+                                  ),
+                                )),
                             const SizedBox(height: 22),
-                            RoleOptionCard(
-                              emoji: '🛠️',
-                              title: 'دخول كصاحب مهنة',
-                              subtitle:
-                                  'استقبال طلبات الصيانة وإدارة المهام الفنية',
-                              onTap: () => _push(
-                                context,
-                                const PhoneOtpLoginPage(
-                                    role: PortalRole.professional),
-                              ),
-                            ),
+                            FxAppear(
+                                index: 6,
+                                child: RoleOptionCard(
+                                  emoji: '🛠️',
+                                  title: 'دخول كصاحب مهنة',
+                                  subtitle:
+                                      'استقبال طلبات الصيانة وإدارة المهام الفنية',
+                                  onTap: () => _push(
+                                    context,
+                                    const PhoneOtpLoginPage(
+                                        role: PortalRole.professional),
+                                  ),
+                                )),
                             const Spacer(),
                             const SizedBox(height: 28),
                             _footer(context),
@@ -114,31 +123,37 @@ class WelcomePage extends StatelessWidget {
                 alignment: AlignmentDirectional.centerEnd,
                 child: LanguageChip(),
               ),
-              Image.asset(
-                'assets/images/logo.png',
-                height: 96,
-                semanticLabel: 'Q Smart',
-              ),
+              FxAppear(
+                  zoom: true,
+                  child: Image.asset(
+                    'assets/images/logo.png',
+                    height: 96,
+                    semanticLabel: 'Q Smart',
+                  )),
               const SizedBox(height: 14),
-              const Text(
-                'مرحباً بكم',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 29,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
+              const FxAppear(
+                  index: 2,
+                  child: Text(
+                    'مرحباً بكم',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 29,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  )),
               const SizedBox(height: 10),
-              Text(
-                'منصتك لإدارة العقارات والإيجارات والخدمات',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.82),
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
+              FxAppear(
+                  index: 3,
+                  child: Text(
+                    'منصتك لإدارة العقارات والإيجارات والخدمات',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.82),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  )),
             ],
           ),
         ),

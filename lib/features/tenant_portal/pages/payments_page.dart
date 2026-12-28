@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' hide Text;
 
+import 'package:q_smart/core/widgets/effects.dart';
 import 'package:q_smart/core/theme/app_colors.dart';
 import 'package:q_smart/core/utils/contract_dates.dart';
 import 'package:q_smart/core/l10n/l10n.dart';
@@ -17,8 +18,7 @@ class PaymentsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final raw = tenantData['installments'];
-    final installments =
-        raw is List ? raw.whereType<Map>().toList() : <Map>[];
+    final installments = raw is List ? raw.whereType<Map>().toList() : <Map>[];
 
     return Directionality(
       textDirection: appTextDirection,
@@ -40,12 +40,14 @@ class PaymentsPage extends StatelessWidget {
             : Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 820),
-                  child: ListView.separated(
+                  child: FxList(
+                      child: ListView.separated(
                     padding: const EdgeInsets.all(16),
                     itemCount: installments.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 12),
-                    itemBuilder: (context, i) => _card(i, installments[i]),
-                  ),
+                    itemBuilder: (context, i) =>
+                        FxAppear(index: i, child: _card(i, installments[i])),
+                  )),
                 ),
               ),
       ),

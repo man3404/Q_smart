@@ -380,6 +380,7 @@ const Map<String, String> kStringsEn = {
   'حفظ المصروف': 'Save expense',
   'المبلغ والتصنيف': 'Amount & category',
   'المبلغ': 'Amount',
+  'جاري التحميل...': 'Loading...',
   'ر.س': 'SAR',
   'أدخل مبلغاً صحيحاً': 'Enter a valid amount',
   'المبلغ يجب أن يكون أكبر من صفر': 'The amount must be greater than zero',

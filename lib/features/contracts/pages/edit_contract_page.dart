@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:q_smart/core/widgets/effects.dart';
 import 'package:q_smart/core/data/app_db.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -655,6 +656,7 @@ class _EditContractPageState extends State<EditContractPage> {
       }
 
       if (mounted) {
+        Fx.success(context);
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
             content: Text("تم تعديل العقد بنجاح"),
             backgroundColor: Colors.green));

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' hide Text;
 
+import 'package:q_smart/core/widgets/effects.dart';
 import 'package:q_smart/core/theme/app_colors.dart';
 import 'package:q_smart/core/utils/formatters.dart';
 import 'package:q_smart/core/widgets/app_widgets.dart';
@@ -23,7 +24,8 @@ enum ExpensePeriod {
     final now = DateTime.now();
     return switch (this) {
       ExpensePeriod.month => d.year == now.year && d.month == now.month,
-      ExpensePeriod.quarter => !d.isBefore(DateTime(now.year, now.month - 2, 1)),
+      ExpensePeriod.quarter =>
+        !d.isBefore(DateTime(now.year, now.month - 2, 1)),
       ExpensePeriod.year => d.year == now.year,
       ExpensePeriod.all => true,
     };
@@ -106,13 +108,14 @@ class _ExpensesPageState extends State<ExpensesPage> {
               );
             }
             if (!snap.hasData) {
-              return const Center(child: CircularProgressIndicator());
+              return const FxSkeleton();
             }
 
             final all = snap.data!;
             final items = _apply(all);
 
-            return ListView(
+            return FxList(
+                child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 96),
               children: [
                 PageWidth(
@@ -144,7 +147,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
                   ),
                 ),
               ],
-            );
+            ));
           },
         ),
       ),
@@ -283,7 +286,8 @@ class _ExpensesPageState extends State<ExpensesPage> {
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: AlignmentDirectional.centerStart,
-            child: Text(Fmt.money(total),
+            child: FxCount(total,
+                format: Fmt.money,
                 style: const TextStyle(
                     color: AppColors.goldAccent,
                     fontSize: 30,
@@ -295,8 +299,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
             runSpacing: 8,
             children: [
               _whitePill(Icons.receipt_long_rounded, '$count عملية'),
-              if (top != null)
-                _whitePill(top.icon, 'الأعلى: ${top.label}'),
+              if (top != null) _whitePill(top.icon, 'الأعلى: ${top.label}'),
               if (_propertyName != null)
                 _whitePill(Icons.apartment_rounded, _propertyName!),
             ],
@@ -375,16 +378,17 @@ class _ExpensesPageState extends State<ExpensesPage> {
                   style: TextStyle(
                       color: AppColors.textDark,
                       fontSize: 12.5,
-                      fontWeight: selected ? FontWeight.w900 : FontWeight.w700)),
+                      fontWeight:
+                          selected ? FontWeight.w900 : FontWeight.w700)),
             ),
             Expanded(
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(6),
-                child: LinearProgressIndicator(
+                child: FxBar(
                   value: ratio,
-                  minHeight: 8,
-                  backgroundColor: cat.color.withValues(alpha: 0.12),
-                  valueColor: AlwaysStoppedAnimation(cat.color),
+                  height: 8,
+                  background: cat.color.withValues(alpha: 0.12),
+                  color: cat.color,
                 ),
               ),
             ),
@@ -417,6 +421,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
       groups.putIfAbsent(Fmt.monthYear(e.date), () => []).add(e);
     }
 
+    var i = 0;
     return [
       const SectionTitle('سجل المصروفات', icon: Icons.history_rounded),
       for (final g in groups.entries) ...[
@@ -440,12 +445,15 @@ class _ExpensesPageState extends State<ExpensesPage> {
         ),
         for (final e in g.value)
           Padding(
+            key: ValueKey(e.id),
             padding: const EdgeInsets.only(bottom: 8),
-            child: _ExpenseTile(
-              expense: e,
-              onTap: () => _openForm(e),
-              onDelete: () => _delete(e),
-            ),
+            child: FxAppear(
+                index: i++,
+                child: _ExpenseTile(
+                  expense: e,
+                  onTap: () => _openForm(e),
+                  onDelete: () => _delete(e),
+                )),
           ),
       ],
     ];
@@ -518,8 +526,8 @@ class _ExpenseTile extends StatelessWidget {
                       fontWeight: FontWeight.w900)),
               const SizedBox(height: 3),
               Text(expensePaymentMethods[expense.paymentMethod] ?? '',
-                  style: const TextStyle(
-                      color: AppColors.textHint, fontSize: 11)),
+                  style:
+                      const TextStyle(color: AppColors.textHint, fontSize: 11)),
             ],
           ),
           PopupMenuButton<String>(

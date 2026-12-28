@@ -1,3 +1,4 @@
+import 'package:q_smart/core/widgets/effects.dart';
 import 'package:q_smart/features/subscription/data/subscription_repository.dart';
 import 'package:q_smart/features/subscription/plan_limits.dart';
 import 'package:q_smart/core/theme/app_colors.dart';
@@ -34,8 +35,7 @@ class AddPropertyPage extends StatefulWidget {
   State<AddPropertyPage> createState() => _AddPropertyPageState();
 }
 
-class _AddPropertyPageState extends State<AddPropertyPage>
-    with SingleTickerProviderStateMixin {
+class _AddPropertyPageState extends State<AddPropertyPage> {
   final _formKey = GlobalKey<FormState>();
 
   final _cityController = TextEditingController();
@@ -49,37 +49,11 @@ class _AddPropertyPageState extends State<AddPropertyPage>
 
   bool _isLoading = false;
 
-  late AnimationController _controller;
-  late Animation<double> _fadeAnimation;
-  late Animation<Offset> _slideAnimation;
-
   String get _userId => FirebaseAuth.instance.currentUser?.uid ?? '';
 
   @override
   void initState() {
     super.initState();
-
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 900),
-    );
-
-    _fadeAnimation = CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeInOut,
-    );
-
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.06),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: Curves.easeOutCubic,
-      ),
-    );
-
-    _controller.forward();
 
     // تنبيه مبكر قبل تعبئة النموذج، والفحص يتكرر عند الحفظ
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -93,8 +67,6 @@ class _AddPropertyPageState extends State<AddPropertyPage>
     _districtController.dispose();
     _ownerNameController.dispose();
     _phoneController.dispose();
-
-    _controller.dispose();
 
     super.dispose();
   }
@@ -119,6 +91,7 @@ class _AddPropertyPageState extends State<AddPropertyPage>
       });
 
       if (mounted) {
+        Fx.success(context);
         _showSnack(
           "تم إضافة العقار بنجاح ✓",
           Colors.green.shade700,
@@ -332,256 +305,249 @@ class _AddPropertyPageState extends State<AddPropertyPage>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _C.whiteBg,
-      body: FadeTransition(
-        opacity: _fadeAnimation,
-        child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 24,
-              vertical: 20,
-            ),
-            child: SlideTransition(
-              position: _slideAnimation,
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  children: [
-                    // زر الرجوع
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: GestureDetector(
-                        onTap: () => Navigator.pop(context),
-                        child: Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: _C.whiteCard,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: _C.borderGray,
-                            ),
-                          ),
-                          child: const Icon(
-                            Icons.arrow_back_ios_new_rounded,
-                            color: _C.textDark,
-                            size: 18,
-                          ),
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 24),
-
-                    // الشعار
-                    Container(
-                      width: 82,
-                      height: 82,
-                      decoration: BoxDecoration(
-                        color: _C.goldPrimary,
-                        borderRadius: BorderRadius.circular(22),
-                        boxShadow: [
-                          BoxShadow(
-                            color: _C.goldPrimary.withValues(alpha: 0.40),
-                            blurRadius: 22,
-                            offset: const Offset(0, 8),
-                          ),
-                        ],
-                      ),
-                      child: const Icon(
-                        Icons.add_business_rounded,
-                        size: 42,
-                        color: Color(0xFF4A3000),
-                      ),
-                    ),
-
-                    const SizedBox(height: 18),
-
-                    // العنوان
-                    const Text(
-                      "إضافة عقار جديد",
-                      style: TextStyle(
-                        fontSize: 30,
-                        fontWeight: FontWeight.w900,
-                        color: _C.textDark,
-                      ),
-                    ),
-
-                    const SizedBox(height: 6),
-
-                    const Text(
-                      "أدخل بيانات العقار لحفظه في النظام",
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: _C.textSub,
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-
-                    const SizedBox(height: 32),
-
-                    // البطاقة
-                    Container(
-                      padding: const EdgeInsets.fromLTRB(
-                        22,
-                        26,
-                        22,
-                        22,
-                      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 24,
+            vertical: 20,
+          ),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              children: [
+                // زر الرجوع
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    child: Container(
+                      padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
                         color: _C.whiteCard,
-                        borderRadius: BorderRadius.circular(26),
+                        borderRadius: BorderRadius.circular(14),
                         border: Border.all(
                           color: _C.borderGray,
-                          width: 1,
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.07),
-                            blurRadius: 28,
-                            offset: const Offset(0, 10),
-                          ),
-                        ],
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
+                      child: const Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        color: _C.textDark,
+                        size: 18,
+                      ),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+
+                // الشعار
+                Container(
+                  width: 82,
+                  height: 82,
+                  decoration: BoxDecoration(
+                    color: _C.goldPrimary,
+                    borderRadius: BorderRadius.circular(22),
+                    boxShadow: [
+                      BoxShadow(
+                        color: _C.goldPrimary.withValues(alpha: 0.40),
+                        blurRadius: 22,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: const Icon(
+                    Icons.add_business_rounded,
+                    size: 42,
+                    color: Color(0xFF4A3000),
+                  ),
+                ),
+
+                const SizedBox(height: 18),
+
+                // العنوان
+                const Text(
+                  "إضافة عقار جديد",
+                  style: TextStyle(
+                    fontSize: 30,
+                    fontWeight: FontWeight.w900,
+                    color: _C.textDark,
+                  ),
+                ),
+
+                const SizedBox(height: 6),
+
+                const Text(
+                  "أدخل بيانات العقار لحفظه في النظام",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: _C.textSub,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+
+                const SizedBox(height: 32),
+
+                // البطاقة
+                Container(
+                  padding: const EdgeInsets.fromLTRB(
+                    22,
+                    26,
+                    22,
+                    22,
+                  ),
+                  decoration: BoxDecoration(
+                    color: _C.whiteCard,
+                    borderRadius: BorderRadius.circular(26),
+                    border: Border.all(
+                      color: _C.borderGray,
+                      width: 1,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.07),
+                        blurRadius: 28,
+                        offset: const Offset(0, 10),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      // عنوان البطاقة
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          // عنوان البطاقة
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                  vertical: 6,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: _C.goldPrimary,
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: const Text(
-                                  "عقار جديد",
-                                  style: TextStyle(
-                                    color: _C.goldText,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                              ),
-                              const Text(
-                                "بيانات العقار",
-                                style: TextStyle(
-                                  color: _C.textDark,
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w900,
-                                ),
-                              ),
-                            ],
-                          ),
-
-                          const SizedBox(height: 6),
-
-                          const Align(
-                            alignment: Alignment.centerRight,
-                            child: Text(
-                              "أدخل تفاصيل العقار كاملة",
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: _C.goldPrimary,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: const Text(
+                              "عقار جديد",
                               style: TextStyle(
-                                color: _C.textSub,
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w500,
+                                color: _C.goldText,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
                               ),
                             ),
                           ),
-
-                          const SizedBox(height: 22),
-
-                          _buildField(
-                            hint: "تفاصيل العقار",
-                            icon: Icons.home_work_outlined,
-                            controller: _cityController,
+                          const Text(
+                            "بيانات العقار",
+                            style: TextStyle(
+                              color: _C.textDark,
+                              fontSize: 22,
+                              fontWeight: FontWeight.w900,
+                            ),
                           ),
-
-                          _buildPropertyTypeDropdown(),
-
-                          _buildField(
-                            hint: "المدينة والحي",
-                            icon: Icons.location_on_outlined,
-                            controller: _districtController,
-                          ),
-
-                          _buildField(
-                            hint: "اسم المالك",
-                            icon: Icons.person_outline_rounded,
-                            controller: _ownerNameController,
-                          ),
-
-                          _buildField(
-                            hint: "رقم الجوال",
-                            icon: Icons.phone_outlined,
-                            controller: _phoneController,
-                            keyboardType: TextInputType.phone,
-                          ),
-
-                          const SizedBox(height: 10),
-
-                          // زر الحفظ
-                          _isLoading
-                              ? const Center(
-                                  child: SizedBox(
-                                    width: 28,
-                                    height: 28,
-                                    child: CircularProgressIndicator(
-                                      color: _C.goldPrimary,
-                                      strokeWidth: 2.5,
-                                    ),
-                                  ),
-                                )
-                              : GestureDetector(
-                                  onTap: _saveProperty,
-                                  child: Container(
-                                    width: double.infinity,
-                                    height: 54,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(14),
-                                      color: _C.goldPrimary,
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: _C.goldPrimary
-                                              .withValues(alpha: 0.40),
-                                          blurRadius: 18,
-                                          offset: const Offset(0, 7),
-                                        ),
-                                      ],
-                                    ),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: const [
-                                        Icon(
-                                          Icons.save_rounded,
-                                          color: _C.goldText,
-                                          size: 20,
-                                        ),
-                                        SizedBox(width: 10),
-                                        Text(
-                                          "حفظ العقار",
-                                          style: TextStyle(
-                                            fontSize: 17,
-                                            fontWeight: FontWeight.w900,
-                                            color: _C.goldText,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
                         ],
                       ),
-                    ),
 
-                    const SizedBox(height: 30),
-                  ],
+                      const SizedBox(height: 6),
+
+                      const Align(
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          "أدخل تفاصيل العقار كاملة",
+                          style: TextStyle(
+                            color: _C.textSub,
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 22),
+
+                      _buildField(
+                        hint: "تفاصيل العقار",
+                        icon: Icons.home_work_outlined,
+                        controller: _cityController,
+                      ),
+
+                      _buildPropertyTypeDropdown(),
+
+                      _buildField(
+                        hint: "المدينة والحي",
+                        icon: Icons.location_on_outlined,
+                        controller: _districtController,
+                      ),
+
+                      _buildField(
+                        hint: "اسم المالك",
+                        icon: Icons.person_outline_rounded,
+                        controller: _ownerNameController,
+                      ),
+
+                      _buildField(
+                        hint: "رقم الجوال",
+                        icon: Icons.phone_outlined,
+                        controller: _phoneController,
+                        keyboardType: TextInputType.phone,
+                      ),
+
+                      const SizedBox(height: 10),
+
+                      // زر الحفظ
+                      _isLoading
+                          ? const Center(
+                              child: SizedBox(
+                                width: 28,
+                                height: 28,
+                                child: CircularProgressIndicator(
+                                  color: _C.goldPrimary,
+                                  strokeWidth: 2.5,
+                                ),
+                              ),
+                            )
+                          : GestureDetector(
+                              onTap: _saveProperty,
+                              child: Container(
+                                width: double.infinity,
+                                height: 54,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(14),
+                                  color: _C.goldPrimary,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: _C.goldPrimary
+                                          .withValues(alpha: 0.40),
+                                      blurRadius: 18,
+                                      offset: const Offset(0, 7),
+                                    ),
+                                  ],
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: const [
+                                    Icon(
+                                      Icons.save_rounded,
+                                      color: _C.goldText,
+                                      size: 20,
+                                    ),
+                                    SizedBox(width: 10),
+                                    Text(
+                                      "حفظ العقار",
+                                      style: TextStyle(
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.w900,
+                                        color: _C.goldText,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                    ],
+                  ),
                 ),
-              ),
+
+                const SizedBox(height: 30),
+              ],
             ),
           ),
         ),

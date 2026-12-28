@@ -1,3 +1,4 @@
+import 'package:q_smart/core/widgets/effects.dart';
 import 'package:q_smart/core/data/app_db.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart' hide Text;
@@ -243,10 +244,7 @@ class _MaintenancePageState extends State<MaintenancePage> {
                   )
                 else if (!snap.hasData)
                   const SliverToBoxAdapter(
-                    child: Padding(
-                      padding: EdgeInsets.all(40),
-                      child: Center(child: CircularProgressIndicator()),
-                    ),
+                    child: FxSkeleton(count: 4, maxWidth: 1200),
                   )
                 else if (shown.isEmpty)
                   SliverToBoxAdapter(
@@ -266,7 +264,7 @@ class _MaintenancePageState extends State<MaintenancePage> {
                       maxWidth: 1200,
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: _cardsGrid(shown),
+                        child: FxList(child: _cardsGrid(shown)),
                       ),
                     ),
                   ),
@@ -495,16 +493,19 @@ class _MaintenancePageState extends State<MaintenancePage> {
             spacing: gap,
             runSpacing: gap,
             children: [
-              for (final p in list)
+              for (final (i, p) in list.indexed)
                 SizedBox(
+                  key: ValueKey(p.id),
                   width: w,
-                  child: ProfessionalCard(
+                  child: FxAppear(
+                    index: i,
+                    child: ProfessionalCard(
                     pro: p,
                     onOpen: () => _openDetail(p),
                     saved: saved.contains(p.id),
                     onToggleSave: () => toggleSaveProfessional(
                         context, p, saved.contains(p.id)),
-                  ),
+                  )),
                 ),
             ],
           );

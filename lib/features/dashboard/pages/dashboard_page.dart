@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart' hide Text;
+import 'package:q_smart/core/widgets/effects.dart';
 import 'package:q_smart/core/data/app_db.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:q_smart/core/l10n/l10n.dart';
@@ -10,11 +11,7 @@ class DashboardPage extends StatefulWidget {
   State<DashboardPage> createState() => _DashboardPageState();
 }
 
-class _DashboardPageState extends State<DashboardPage>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _fadeAnimation;
-
+class _DashboardPageState extends State<DashboardPage> {
   int propertiesCount = 0;
   int apartmentsCount = 0;
   int rentedApartments = 0;
@@ -30,28 +27,7 @@ class _DashboardPageState extends State<DashboardPage>
   void initState() {
     super.initState();
 
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(
-        milliseconds: 700,
-      ),
-    );
-
-    _fadeAnimation = CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeInOut,
-    );
-
-    _controller.forward();
-
     loadDashboard();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-
-    super.dispose();
   }
 
   // ================== LOAD ==================
@@ -111,14 +87,18 @@ class _DashboardPageState extends State<DashboardPage>
     }
   }
 
+  static String _rent(num v) => '${v.toStringAsFixed(0)} ${tr('ر.س')}';
+
   // ================== CARD ==================
 
   Widget buildCard({
     required String title,
-    required String value,
+    required num value,
     required IconData icon,
     required List<Color> colors,
+    String Function(num value)? format,
   }) {
+    final length = format == null ? '$value'.length : format(value).length;
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -130,8 +110,8 @@ class _DashboardPageState extends State<DashboardPage>
         ),
         boxShadow: [
           BoxShadow(
-            color: colors.first.withValues(alpha: 
-              0.35,
+            color: colors.first.withValues(
+              alpha: 0.35,
             ),
             blurRadius: 22,
             offset: const Offset(0, 12),
@@ -163,12 +143,12 @@ class _DashboardPageState extends State<DashboardPage>
                   alignment: Alignment.centerLeft,
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(
+                    child: FxCount(
                       value,
-                      maxLines: 1,
+                      format: format,
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: value.length > 10 ? 18 : 28,
+                        fontSize: length > 10 ? 18 : 28,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -181,8 +161,8 @@ class _DashboardPageState extends State<DashboardPage>
           Text(
             title,
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 
-                0.9,
+              color: Colors.white.withValues(
+                alpha: 0.9,
               ),
               fontSize: 17,
               fontWeight: FontWeight.w600,
@@ -252,345 +232,341 @@ class _DashboardPageState extends State<DashboardPage>
     final bool isDesktop = width >= 1100;
 
     return Scaffold(
-      body: FadeTransition(
-        opacity: _fadeAnimation,
-        child: Stack(
-          children: [
-            Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Color(0xff020617),
-                    Color(0xff0f172a),
-                    Color(0xff1e1b4b),
-                  ],
-                ),
+      body: Stack(
+        children: [
+          Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color(0xff020617),
+                  Color(0xff0f172a),
+                  Color(0xff1e1b4b),
+                ],
               ),
             ),
-            Positioned(
-              top: -80,
-              left: -60,
-              child: Container(
-                width: 220,
-                height: 220,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.blue.withValues(alpha: 0.15),
-                ),
+          ),
+          Positioned(
+            top: -80,
+            left: -60,
+            child: Container(
+              width: 220,
+              height: 220,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.blue.withValues(alpha: 0.15),
               ),
             ),
-            Positioned(
-              bottom: -120,
-              right: -80,
-              child: Container(
-                width: 280,
-                height: 280,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.purple.withValues(alpha: 0.15),
-                ),
+          ),
+          Positioned(
+            bottom: -120,
+            right: -80,
+            child: Container(
+              width: 280,
+              height: 280,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.purple.withValues(alpha: 0.15),
               ),
             ),
-            SafeArea(
-              child: isLoading
-                  ? const Center(
-                      child: CircularProgressIndicator(
-                        color: Colors.white,
-                      ),
-                    )
-                  : SingleChildScrollView(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: isDesktop
-                            ? width * 0.15
-                            : isTablet
-                                ? width * 0.08
-                                : 20,
-                        vertical: 20,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // 🔥 HEADER
-                          Row(
-                            children: [
-                              // ✅ سهم الرجوع
-                              Container(
-                                margin: const EdgeInsets.only(right: 14),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.08),
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                child: IconButton(
-                                  onPressed: () => Navigator.pop(context),
-                                  icon: const Icon(
-                                    Icons.arrow_back_ios_new_rounded,
-                                    color: Colors.white,
-                                  ),
+          ),
+          SafeArea(
+            child: isLoading
+                ? const FxSkeleton(dark: true, maxWidth: 900)
+                : SingleChildScrollView(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isDesktop
+                          ? width * 0.15
+                          : isTablet
+                              ? width * 0.08
+                              : 20,
+                      vertical: 20,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // 🔥 HEADER
+                        Row(
+                          children: [
+                            // ✅ سهم الرجوع
+                            Container(
+                              margin: const EdgeInsets.only(right: 14),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.08),
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: IconButton(
+                                onPressed: () => Navigator.pop(context),
+                                icon: const Icon(
+                                  Icons.arrow_back_ios_new_rounded,
+                                  color: Colors.white,
                                 ),
                               ),
+                            ),
 
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      "مرحباً 👋",
-                                      style: TextStyle(
-                                        color: Colors.white.withValues(alpha: 0.7),
-                                        fontSize: 16,
-                                      ),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    "مرحباً 👋",
+                                    style: TextStyle(
+                                      color:
+                                          Colors.white.withValues(alpha: 0.7),
+                                      fontSize: 16,
                                     ),
-                                    const SizedBox(height: 6),
-                                    Text(
-                                      "لوحة التحكم",
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: isMobile ? 28 : 36,
-                                        fontWeight: FontWeight.bold,
-                                      ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    "لوحة التحكم",
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: isMobile ? 28 : 36,
+                                      fontWeight: FontWeight.bold,
                                     ),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            Container(
+                              width: 60,
+                              height: 60,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(
+                                  20,
+                                ),
+                                gradient: const LinearGradient(
+                                  colors: [
+                                    Color(0xff06b6d4),
+                                    Color(0xff2563eb),
                                   ],
                                 ),
                               ),
+                              child: const Icon(
+                                Icons.dashboard,
+                                color: Colors.white,
+                                size: 32,
+                              ),
+                            ),
+                          ],
+                        ),
 
-                              Container(
-                                width: 60,
-                                height: 60,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(
-                                    20,
+                        const SizedBox(height: 35),
+
+                        // 🔥 GRID
+                        GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: isDesktop
+                                ? 4
+                                : isTablet
+                                    ? 3
+                                    : 2,
+                            crossAxisSpacing: 16,
+                            mainAxisSpacing: 16,
+                            childAspectRatio: isMobile ? 0.92 : 1.05,
+                          ),
+                          itemCount: 5,
+                          itemBuilder: (context, index) {
+                            final items = [
+                              buildCard(
+                                title: "العقارات",
+                                value: propertiesCount,
+                                icon: Icons.home_work,
+                                colors: const [
+                                  Color(0xff2563eb),
+                                  Color(0xff06b6d4),
+                                ],
+                              ),
+                              buildCard(
+                                title: "الشقق",
+                                value: apartmentsCount,
+                                icon: Icons.apartment,
+                                colors: const [
+                                  Color(0xff7c3aed),
+                                  Color(0xffa855f7),
+                                ],
+                              ),
+                              buildCard(
+                                title: "الشاغرة",
+                                value: emptyApartments,
+                                icon: Icons.meeting_room,
+                                colors: const [
+                                  Color(0xffea580c),
+                                  Color(0xfff97316),
+                                ],
+                              ),
+                              buildCard(
+                                title: "المؤجرة",
+                                value: rentedApartments,
+                                icon: Icons.people,
+                                colors: const [
+                                  Color(0xff16a34a),
+                                  Color(0xff22c55e),
+                                ],
+                              ),
+                              buildCard(
+                                title: "الإيجارات",
+                                value: totalRent,
+                                format: _rent,
+                                icon: Icons.payments_rounded,
+                                colors: const [
+                                  Color(0xff0f766e),
+                                  Color(0xff14b8a6),
+                                ],
+                              ),
+                            ];
+
+                            return FxAppear(index: index, child: items[index]);
+                          },
+                        ),
+
+                        const SizedBox(height: 40),
+
+                        // 🔥 بطاقة الإيراد السنوي
+                        GestureDetector(
+                          onTap: () =>
+                              setState(() => _incomeVisible = !_incomeVisible),
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 24, vertical: 20),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(24),
+                              gradient: const LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  Color(0xFF0f766e),
+                                  Color(0xFF14b8a6),
+                                ],
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFF14b8a6)
+                                      .withValues(alpha: 0.35),
+                                  blurRadius: 22,
+                                  offset: const Offset(0, 10),
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              textDirection: appTextDirection,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.15),
+                                    borderRadius: BorderRadius.circular(16),
                                   ),
-                                  gradient: const LinearGradient(
-                                    colors: [
-                                      Color(0xff06b6d4),
-                                      Color(0xff2563eb),
+                                  child: const Icon(
+                                    Icons.trending_up_rounded,
+                                    color: Colors.white,
+                                    size: 28,
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      const Text(
+                                        "الإيراد السنوي",
+                                        style: TextStyle(
+                                          color: Colors.white70,
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      AnimatedSwitcher(
+                                        duration:
+                                            const Duration(milliseconds: 250),
+                                        child: _incomeVisible
+                                            ? FxCount(
+                                                totalRent,
+                                                format: _rent,
+                                                key: const ValueKey(
+                                                    'inc_visible'),
+                                                style: const TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 26,
+                                                  fontWeight: FontWeight.bold,
+                                                  letterSpacing: 0.5,
+                                                ),
+                                              )
+                                            : const Text(
+                                                '•••••• ر.س',
+                                                key: ValueKey('inc_hidden'),
+                                                style: TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 26,
+                                                  fontWeight: FontWeight.bold,
+                                                  letterSpacing: 4,
+                                                ),
+                                              ),
+                                      ),
                                     ],
                                   ),
                                 ),
-                                child: const Icon(
-                                  Icons.dashboard,
-                                  color: Colors.white,
-                                  size: 32,
+                                Icon(
+                                  _incomeVisible
+                                      ? Icons.visibility_outlined
+                                      : Icons.visibility_off_outlined,
+                                  color: Colors.white70,
+                                  size: 22,
                                 ),
-                              ),
-                            ],
-                          ),
-
-                          const SizedBox(height: 35),
-
-                          // 🔥 GRID
-                          GridView.builder(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            gridDelegate:
-                                SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: isDesktop
-                                  ? 4
-                                  : isTablet
-                                      ? 3
-                                      : 2,
-                              crossAxisSpacing: 16,
-                              mainAxisSpacing: 16,
-                              childAspectRatio: isMobile ? 0.92 : 1.05,
-                            ),
-                            itemCount: 5,
-                            itemBuilder: (context, index) {
-                              final items = [
-                                buildCard(
-                                  title: "العقارات",
-                                  value: propertiesCount.toString(),
-                                  icon: Icons.home_work,
-                                  colors: const [
-                                    Color(0xff2563eb),
-                                    Color(0xff06b6d4),
-                                  ],
-                                ),
-                                buildCard(
-                                  title: "الشقق",
-                                  value: apartmentsCount.toString(),
-                                  icon: Icons.apartment,
-                                  colors: const [
-                                    Color(0xff7c3aed),
-                                    Color(0xffa855f7),
-                                  ],
-                                ),
-                                buildCard(
-                                  title: "الشاغرة",
-                                  value: emptyApartments.toString(),
-                                  icon: Icons.meeting_room,
-                                  colors: const [
-                                    Color(0xffea580c),
-                                    Color(0xfff97316),
-                                  ],
-                                ),
-                                buildCard(
-                                  title: "المؤجرة",
-                                  value: rentedApartments.toString(),
-                                  icon: Icons.people,
-                                  colors: const [
-                                    Color(0xff16a34a),
-                                    Color(0xff22c55e),
-                                  ],
-                                ),
-                                buildCard(
-                                  title: "الإيجارات",
-                                  value: "${totalRent.toStringAsFixed(0)} ر.س",
-                                  icon: Icons.payments_rounded,
-                                  colors: const [
-                                    Color(0xff0f766e),
-                                    Color(0xff14b8a6),
-                                  ],
-                                ),
-                              ];
-
-                              return items[index];
-                            },
-                          ),
-
-                          const SizedBox(height: 40),
-
-                          // 🔥 بطاقة الإيراد السنوي
-                          GestureDetector(
-                            onTap: () => setState(
-                                () => _incomeVisible = !_incomeVisible),
-                            child: Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 24, vertical: 20),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(24),
-                                gradient: const LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [
-                                    Color(0xFF0f766e),
-                                    Color(0xFF14b8a6),
-                                  ],
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: const Color(0xFF14b8a6)
-                                        .withValues(alpha: 0.35),
-                                    blurRadius: 22,
-                                    offset: const Offset(0, 10),
-                                  ),
-                                ],
-                              ),
-                              child: Row(
-                                textDirection: appTextDirection,
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.all(12),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white.withValues(alpha: 0.15),
-                                      borderRadius: BorderRadius.circular(16),
-                                    ),
-                                    child: const Icon(
-                                      Icons.trending_up_rounded,
-                                      color: Colors.white,
-                                      size: 28,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 16),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        const Text(
-                                          "الإيراد السنوي",
-                                          style: TextStyle(
-                                            color: Colors.white70,
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 4),
-                                        AnimatedSwitcher(
-                                          duration:
-                                              const Duration(milliseconds: 250),
-                                          child: _incomeVisible
-                                              ? Text(
-                                                  "${totalRent.toStringAsFixed(0)} ر.س",
-                                                  key: const ValueKey(
-                                                      'inc_visible'),
-                                                  style: const TextStyle(
-                                                    color: Colors.white,
-                                                    fontSize: 26,
-                                                    fontWeight: FontWeight.bold,
-                                                    letterSpacing: 0.5,
-                                                  ),
-                                                )
-                                              : const Text(
-                                                  '•••••• ر.س',
-                                                  key: ValueKey('inc_hidden'),
-                                                  style: TextStyle(
-                                                    color: Colors.white,
-                                                    fontSize: 26,
-                                                    fontWeight: FontWeight.bold,
-                                                    letterSpacing: 4,
-                                                  ),
-                                                ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  Icon(
-                                    _incomeVisible
-                                        ? Icons.visibility_outlined
-                                        : Icons.visibility_off_outlined,
-                                    color: Colors.white70,
-                                    size: 22,
-                                  ),
-                                ],
-                              ),
+                              ],
                             ),
                           ),
+                        ),
 
-                          const SizedBox(height: 40),
+                        const SizedBox(height: 40),
 
-                          const Text(
-                            "اختصارات سريعة",
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
+                        const Text(
+                          "اختصارات سريعة",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+
+                        const SizedBox(height: 20),
+
+                        Wrap(
+                          spacing: 14,
+                          runSpacing: 14,
+                          children: [
+                            buildQuickButton(
+                              title: "من نحن",
+                              icon: Icons.info_outline_rounded,
+                              onTap: () {},
                             ),
-                          ),
+                            buildQuickButton(
+                              title: "الدعم الفني",
+                              icon: Icons.support_agent_rounded,
+                              onTap: () {},
+                            ),
+                            buildQuickButton(
+                              title: "تقييم التطبيق",
+                              icon: Icons.star_rounded,
+                              onTap: () {},
+                            ),
+                          ],
+                        ),
 
-                          const SizedBox(height: 20),
-
-                          Wrap(
-                            spacing: 14,
-                            runSpacing: 14,
-                            children: [
-                              buildQuickButton(
-                                title: "من نحن",
-                                icon: Icons.info_outline_rounded,
-                                onTap: () {},
-                              ),
-                              buildQuickButton(
-                                title: "الدعم الفني",
-                                icon: Icons.support_agent_rounded,
-                                onTap: () {},
-                              ),
-                              buildQuickButton(
-                                title: "تقييم التطبيق",
-                                icon: Icons.star_rounded,
-                                onTap: () {},
-                              ),
-                            ],
-                          ),
-
-                          const SizedBox(height: 40),
-                        ],
-                      ),
+                        const SizedBox(height: 40),
+                      ],
                     ),
-            ),
-          ],
-        ),
+                  ),
+          ),
+        ],
       ),
     );
   }
