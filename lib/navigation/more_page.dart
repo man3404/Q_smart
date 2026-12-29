@@ -106,7 +106,7 @@ class _MoreTile extends StatelessWidget {
     final color = dest.color ?? AppColors.navyDark;
 
     return FxPress(
-      builder: (context, onPressed) => Material(
+      builder: (context, onPressed) => FxFrame(radius: 16, interactive: true, child: Material(
         color: AppColors.whiteCard,
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
@@ -147,7 +147,7 @@ class _MoreTile extends StatelessWidget {
             ),
           ),
         ),
-      ),
+      )),
     );
   }
 }
@@ -159,7 +159,7 @@ class _SectionsTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
+    return FxFrame(radius: 14, interactive: true, child: Material(
       color: AppColors.navyDark,
       borderRadius: BorderRadius.circular(14),
       child: ListTile(
@@ -173,7 +173,7 @@ class _SectionsTile extends StatelessWidget {
         trailing: const Icon(Icons.chevron_left_rounded, color: Colors.white60),
         onTap: onTap,
       ),
-    );
+    ));
   }
 }
 
@@ -183,7 +183,7 @@ class _LanguageTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
+    return FxFrame(radius: 14, interactive: true, child: Material(
       color: AppColors.whiteCard,
       borderRadius: BorderRadius.circular(14),
       child: ListTile(
@@ -200,7 +200,7 @@ class _LanguageTile extends StatelessWidget {
             const Icon(Icons.chevron_left_rounded, color: AppColors.borderGray),
         onTap: () => showLanguagePicker(context),
       ),
-    );
+    ));
   }
 }
 
@@ -210,7 +210,7 @@ class _LogoutTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
+    return FxFrame(radius: 14, interactive: true, child: Material(
       color: AppColors.whiteCard,
       borderRadius: BorderRadius.circular(14),
       child: ListTile(
@@ -224,6 +224,6 @@ class _LogoutTile extends StatelessWidget {
                 color: Colors.red.shade600, fontWeight: FontWeight.w700)),
         onTap: onTap,
       ),
-    );
+    ));
   }
 }

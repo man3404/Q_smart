@@ -91,7 +91,7 @@ class _AddPropertyPageState extends State<AddPropertyPage> {
       });
 
       if (mounted) {
-        Fx.success(context);
+        Fx.success(context, confetti: true);
         _showSnack(
           "تم إضافة العقار بنجاح ✓",
           Colors.green.shade700,

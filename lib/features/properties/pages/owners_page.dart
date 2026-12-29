@@ -111,10 +111,9 @@ class _OwnersPageState extends State<OwnersPage> {
 
               return FxAppear(
                   index: index,
-                  child: Container(
-                    margin: const EdgeInsets.only(
+                  child: FxFrame(margin: const EdgeInsets.only(
                       bottom: 18,
-                    ),
+                    ), radius: 28, child: Container(
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(28),
@@ -183,7 +182,7 @@ class _OwnersPageState extends State<OwnersPage> {
                         ),
                       ],
                     ),
-                  ));
+                  )));
             },
           ));
         },

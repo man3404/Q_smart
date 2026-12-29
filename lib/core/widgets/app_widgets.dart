@@ -344,7 +344,7 @@ class AppCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FxPress(
-      builder: (context, onPressed) => Material(
+      builder: (context, onPressed) => FxFrame(radius: 18, interactive: onTap != null, child: Material(
         color: color ?? AppColors.whiteCard,
         borderRadius: BorderRadius.circular(18),
         child: InkWell(
@@ -367,7 +367,7 @@ class AppCard extends StatelessWidget {
             child: child,
           ),
         ),
-      ),
+      )),
     );
   }
 }

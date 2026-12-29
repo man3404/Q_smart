@@ -115,7 +115,11 @@ class _SectionsPageState extends State<SectionsPage> {
     void open() => HomePage.of(context).openSection(s.id);
     final badge = _badges[s.id];
     if (badge == null) {
-      return PortalTile(emoji: s.emoji, title: s.cardTitle, onTap: open);
+      return PortalTile(
+        emoji: s.emoji,
+        title: s.cardTitle,
+        onTap: open,
+      );
     }
     return StreamBuilder<int>(
       stream: badge,

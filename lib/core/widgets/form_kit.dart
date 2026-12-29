@@ -235,7 +235,7 @@ class FormSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return FxFrame(radius: 20, child: Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: AppColors.whiteCard,
@@ -286,7 +286,7 @@ class FormSection extends StatelessWidget {
           child,
         ],
       ),
-    );
+    ));
   }
 }
 

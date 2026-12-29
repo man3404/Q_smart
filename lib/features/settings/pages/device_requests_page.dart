@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:q_smart/core/widgets/effects.dart';
 import 'package:q_smart/core/data/app_db.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart' hide Text;
@@ -169,10 +170,9 @@ class DeviceRequestsPage extends StatelessWidget {
 
                             final platform = data['platform'] ?? '';
 
-                            return Container(
-                              margin: const EdgeInsets.only(
+                            return FxFrame(margin: const EdgeInsets.only(
                                 bottom: 16,
-                              ),
+                              ), radius: 18, child: Container(
                               decoration: BoxDecoration(
                                 color: const Color(
                                   0xff111827,
@@ -407,7 +407,7 @@ class DeviceRequestsPage extends StatelessWidget {
                                   ],
                                 ),
                               ),
-                            );
+                            ));
                           },
                         ),
 
@@ -475,10 +475,9 @@ class DeviceRequestsPage extends StatelessWidget {
                                   statusText = 'الجهاز الأساسي';
                                 }
 
-                                return Container(
-                                  margin: const EdgeInsets.only(
+                                return FxFrame(margin: const EdgeInsets.only(
                                     bottom: 16,
-                                  ),
+                                  ), radius: 18, child: Container(
                                   decoration: BoxDecoration(
                                     color: const Color(
                                       0xff111827,
@@ -673,7 +672,7 @@ class DeviceRequestsPage extends StatelessWidget {
                                       ],
                                     ),
                                   ),
-                                );
+                                ));
                               },
                             );
                           },

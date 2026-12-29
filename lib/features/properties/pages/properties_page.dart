@@ -651,8 +651,11 @@ class _PropertiesPageState extends State<PropertiesPage> {
     double depth = 5,
     EdgeInsetsGeometry? margin,
   }) {
-    return Container(
-      margin: margin,
+    return FxFrame(
+      margin: margin ?? EdgeInsets.zero,
+      radius: radius,
+      interactive: true,
+      child: Container(
       padding: EdgeInsets.only(bottom: depth),
       decoration: BoxDecoration(
         color: edge,
@@ -671,7 +674,7 @@ class _PropertiesPageState extends State<PropertiesPage> {
         ],
       ),
       child: child,
-    );
+    ));
   }
 
   Widget _iconLine(IconData icon, String text) {

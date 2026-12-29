@@ -249,7 +249,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
   Widget _summaryCard(
       double total, int count, List<MapEntry<String, double>> sorted) {
     final top = sorted.isEmpty ? null : ExpenseCategory.of(sorted.first.key);
-    return Container(
+    return FxFrame(radius: 20, child: Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
@@ -306,7 +306,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
           ),
         ],
       ),
-    );
+    ));
   }
 
   Widget _whitePill(IconData icon, String text) {

@@ -1349,7 +1349,7 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
         padding: const EdgeInsets.all(24),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 440),
-          child: Container(
+          child: FxFrame(radius: 24, child: Container(
             padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
             decoration: BoxDecoration(
               color: AppColors.whiteCard,
@@ -1413,7 +1413,7 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
                 ),
               ],
             ),
-          ),
+          )),
         ),
       ),
     );

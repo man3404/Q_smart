@@ -1107,7 +1107,7 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
                 ? st.color.withValues(alpha: 0.45)
                 : AppColors.borderGray;
 
-    return AnimatedContainer(
+    return FxFrame(radius: 20, interactive: true, child: AnimatedContainer(
       duration: const Duration(milliseconds: 300),
       decoration: BoxDecoration(
         color: cardBg,
@@ -1350,7 +1350,7 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
           ),
         ),
       ),
-    );
+    ));
   }
 
   Widget _numberBadge(String number) {

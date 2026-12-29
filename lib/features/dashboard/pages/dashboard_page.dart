@@ -99,7 +99,7 @@ class _DashboardPageState extends State<DashboardPage> {
     String Function(num value)? format,
   }) {
     final length = format == null ? '$value'.length : format(value).length;
-    return Container(
+    return FxFrame(radius: 30, child: Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(30),
@@ -170,7 +170,7 @@ class _DashboardPageState extends State<DashboardPage> {
           ),
         ],
       ),
-    );
+    ));
   }
 
   // ================== QUICK BUTTON ==================
@@ -431,7 +431,7 @@ class _DashboardPageState extends State<DashboardPage> {
                         GestureDetector(
                           onTap: () =>
                               setState(() => _incomeVisible = !_incomeVisible),
-                          child: Container(
+                          child: FxFrame(radius: 24, interactive: true, child: Container(
                             width: double.infinity,
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 24, vertical: 20),
@@ -523,7 +523,7 @@ class _DashboardPageState extends State<DashboardPage> {
                                 ),
                               ],
                             ),
-                          ),
+                          )),
                         ),
 
                         const SizedBox(height: 40),

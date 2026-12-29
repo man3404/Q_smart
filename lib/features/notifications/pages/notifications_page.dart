@@ -469,8 +469,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
                 // ✅ الكارد الجديد حسب الطلب مع جميع الحقول
                 return FxAppear(
                     index: index,
-                    child: Card(
-                      margin: const EdgeInsets.only(bottom: 14),
+                    child: FxFrame(margin: const EdgeInsets.only(bottom: 14), radius: 24, child: Card(
+                      margin: EdgeInsets.zero,
                       elevation: isOverdue ? 8 : 4,
                       color: cardColor,
                       shape: RoundedRectangleBorder(
@@ -681,7 +681,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                           ],
                         ),
                       ),
-                    ));
+                    )));
               },
             )),
           );

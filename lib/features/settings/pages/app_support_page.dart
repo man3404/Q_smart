@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:url_launcher/url_launcher.dart';
+import 'package:q_smart/core/widgets/effects.dart';
 import 'package:q_smart/core/data/app_db.dart';
 import 'package:q_smart/core/l10n/l10n.dart';
 
@@ -242,7 +243,7 @@ class _AppSupportPageState extends State<AppSupportPage> {
     required String subtitle,
     required VoidCallback onTap,
   }) {
-    return InkWell(
+    return FxFrame(radius: 18, interactive: true, child: InkWell(
       borderRadius: BorderRadius.circular(18),
       onTap: onTap,
       child: Container(
@@ -303,6 +304,6 @@ class _AppSupportPageState extends State<AppSupportPage> {
           ],
         ),
       ),
-    );
+    ));
   }
 }

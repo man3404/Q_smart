@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/material.dart' as m show Text;
 import 'package:flutter/services.dart';
@@ -30,18 +33,30 @@ class Fx {
 
   /// علامة ✓ متحركة فوق الشاشة، لا تمنع اللمس وتختفي وحدها.
   /// تُستدعى قبل إغلاق الصفحة (Navigator.pop).
-  static void success(BuildContext context) {
+  /// [confetti] يضيف قصاصات ملوّنة — للإنجازات المهمة فقط.
+  static void success(BuildContext context, {bool confetti = false}) {
     HapticFeedback.mediumImpact();
+    if (confetti) Fx.confetti(context);
+    _play(context, (onDone) => _SuccessMark(onDone: onDone));
+  }
+
+  /// قصاصات احتفال ملوّنة تنطلق من وسط الشاشة ثم تتساقط وتختفي وحدها
+  static void confetti(BuildContext context) =>
+      _play(context, (onDone) => _Confetti(onDone: onDone));
+
+  /// يعرض مؤثراً فوق كل الصفحات ويزيله عند انتهائه
+  static void _play(
+    BuildContext context,
+    Widget Function(VoidCallback onDone) effect,
+  ) {
     if (!on(context)) return;
     final overlay = Overlay.maybeOf(context, rootOverlay: true);
     if (overlay == null) return;
     late final OverlayEntry entry;
     entry = OverlayEntry(
-      builder: (_) => _SuccessMark(
-        onDone: () => entry
-          ..remove()
-          ..dispose(),
-      ),
+      builder: (_) => effect(() => entry
+        ..remove()
+        ..dispose()),
     );
     overlay.insert(entry);
   }
@@ -291,6 +306,191 @@ class FxTouch extends StatelessWidget {
       ),
     );
   }
+}
+
+// ─────────────────────────────────────────────
+//  الإطار الملوّن
+// ─────────────────────────────────────────────
+
+/// إطار رفيع بألوان الطيف تدور ببطء حول البطاقة.
+///
+/// [radius] نفس استدارة زوايا البطاقة، و [margin] المسافة خارج الإطار.
+/// [interactive] للبطاقات القابلة للضغط: يزداد السمك عند التمرير أو الضغط.
+class FxFrame extends StatefulWidget {
+  const FxFrame({
+    super.key,
+    required this.radius,
+    required this.child,
+    this.interactive = false,
+    this.margin = EdgeInsets.zero,
+  });
+
+  /// false → يلغي الإطار الملوّن من كل بطاقات التطبيق
+  static const bool enabled = true;
+
+  final double radius;
+  final Widget child;
+  final bool interactive;
+  final EdgeInsetsGeometry margin;
+
+  @override
+  State<FxFrame> createState() => _FxFrameState();
+}
+
+class _FxFrameState extends State<FxFrame> with TickerProviderStateMixin {
+  /// دورة الألوان الكاملة بالملّي ثانية
+  static const _cycle = 7000;
+
+  // فحص واحد مشترك: البطاقات خارج الشاشة تتوقف حركتها حتى لا تُبطئ القوائم
+  static final Set<_FxFrameState> _all = {};
+  static Timer? _watch;
+
+  late final AnimationController _turn;
+
+  /// السمك: 0 عادي، 1 أعرض
+  late final AnimationController _power;
+
+  Size _screen = Size.zero;
+  bool _motion = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _turn = AnimationController(vsync: this, duration: Fx.ms(_cycle));
+    _power = AnimationController(vsync: this, duration: Fx.ms(220));
+    if (!FxFrame.enabled) return;
+    _all.add(this);
+    _watch ??= Timer.periodic(const Duration(milliseconds: 300), (_) {
+      for (final frame in _all) {
+        frame._sync();
+      }
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _screen = MediaQuery.sizeOf(context);
+    _motion = FxFrame.enabled && Fx.on(context);
+    if (!_motion) {
+      _turn.stop();
+    } else if (!_turn.isAnimating) {
+      _start();
+    }
+  }
+
+  @override
+  void dispose() {
+    _all.remove(this);
+    if (_all.isEmpty) {
+      _watch?.cancel();
+      _watch = null;
+    }
+    _turn.dispose();
+    _power.dispose();
+    super.dispose();
+  }
+
+  /// تبدأ من الساعة حتى تدور ألوان كل البطاقات معاً
+  void _start() {
+    final cycle = _turn.duration!.inMilliseconds;
+    _turn.value = (DateTime.now().millisecondsSinceEpoch % cycle) / cycle;
+    _turn.repeat();
+  }
+
+  void _sync() {
+    if (!mounted || !_motion) return;
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.attached || !box.hasSize) return;
+    final area = box.localToGlobal(Offset.zero) & box.size;
+    final visible = area.overlaps((Offset.zero & _screen).inflate(80));
+    if (visible && !_turn.isAnimating) {
+      _start();
+    } else if (!visible && _turn.isAnimating) {
+      _turn.stop();
+    }
+  }
+
+  void _highlight(bool on) {
+    if (mounted) on ? _power.forward() : _power.reverse();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    Widget result = widget.child;
+    if (FxFrame.enabled) {
+      result = Stack(
+        fit: StackFit.passthrough,
+        clipBehavior: Clip.none,
+        children: [
+          result,
+          Positioned.fill(
+            child: IgnorePointer(
+              // طبقة مستقلة: حركة الإطار لا تعيد رسم البطاقة نفسها
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  painter: _FramePainter(_turn, _power, widget.radius),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+      if (widget.interactive) {
+        result = MouseRegion(
+          onEnter: (_) => _highlight(true),
+          onExit: (_) => _highlight(false),
+          child: Listener(
+            onPointerDown: (_) => _highlight(true),
+            onPointerUp: (_) => _highlight(false),
+            onPointerCancel: (_) => _highlight(false),
+            child: result,
+          ),
+        );
+      }
+    }
+    return Padding(padding: widget.margin, child: result);
+  }
+}
+
+class _FramePainter extends CustomPainter {
+  _FramePainter(this.turn, this.power, this.radius)
+      : super(repaint: Listenable.merge([turn, power]));
+
+  final Animation<double> turn;
+  final Animation<double> power;
+  final double radius;
+
+  /// أول لون وآخر لون متطابقان حتى لا يظهر فاصل في الدائرة
+  static const _colors = [
+    Color(0xFFFF4D4D), // أحمر
+    Color(0xFFFFB02E), // برتقالي
+    Color(0xFF3DDC5B), // أخضر
+    Color(0xFF22D3EE), // سماوي
+    Color(0xFF3B82F6), // أزرق
+    Color(0xFFD946EF), // بنفسجي
+    Color(0xFFFF4D4D),
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // سمك الإطار: 2 عادي، و 3 عند التمرير أو الضغط
+    final width = 2 + power.value;
+    final rect = Offset.zero & size;
+    final card = RRect.fromRectAndRadius(rect, Radius.circular(radius));
+    canvas.drawDRRect(
+      card.inflate(width),
+      card.deflate(0.5), // تداخل بسيط يمنع ظهور فراغ بين الإطار والبطاقة
+      Paint()
+        ..shader = SweepGradient(
+          colors: _colors,
+          transform: GradientRotation(math.pi * 2 * turn.value),
+        ).createShader(rect),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_FramePainter old) => old.radius != radius;
 }
 
 // ─────────────────────────────────────────────
@@ -606,4 +806,135 @@ class _CheckPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_CheckPainter old) => old.progress != progress;
+}
+
+// ─────────────────────────────────────────────
+//  قصاصات الاحتفال (Confetti)
+// ─────────────────────────────────────────────
+class _Confetti extends StatefulWidget {
+  const _Confetti({required this.onDone});
+
+  final VoidCallback onDone;
+
+  @override
+  State<_Confetti> createState() => _ConfettiState();
+}
+
+class _ConfettiState extends State<_Confetti>
+    with SingleTickerProviderStateMixin {
+  /// عدد القصاصات
+  static const _count = 110;
+
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: Fx.ms(2800));
+  late final List<_Piece> _pieces;
+
+  @override
+  void initState() {
+    super.initState();
+    final random = math.Random();
+    _pieces = List.generate(_count, (i) => _Piece(random, i));
+    _c.forward().whenComplete(widget.onDone);
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: ExcludeSemantics(
+        child: RepaintBoundary(
+          child: CustomPaint(
+            size: Size.infinite,
+            painter: _ConfettiPainter(_c, _pieces),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// قصاصة واحدة: قيمها عشوائية وثابتة طوال الحركة
+class _Piece {
+  _Piece(math.Random r, int index)
+      : color = _colors[index % _colors.length],
+        round = index % 4 == 0,
+        angle = math.pi / 2 + (r.nextDouble() - 0.5) * math.pi * 0.95,
+        power = 0.3 + r.nextDouble() * 0.7,
+        fall = 0.75 + r.nextDouble() * 0.5,
+        width = 6 + r.nextDouble() * 5,
+        phase = r.nextDouble() * math.pi * 2,
+        spin = (r.nextDouble() - 0.5) * 12,
+        tumble = 8 + r.nextDouble() * 10;
+
+  static const _colors = [
+    Color(0xFFCB9F2B), // ذهبي التطبيق
+    Color(0xFF2F9BFF),
+    Color(0xFFFF5E7E),
+    Color(0xFF2ECC71),
+    Color(0xFFA25AFD),
+    Color(0xFFFF8A3D),
+  ];
+
+  final Color color;
+  final bool round;
+  final double angle;
+  final double power;
+  final double fall;
+  final double width;
+  final double phase;
+  final double spin;
+  final double tumble;
+}
+
+class _ConfettiPainter extends CustomPainter {
+  _ConfettiPainter(this.animation, this.pieces) : super(repaint: animation);
+
+  final Animation<double> animation;
+  final List<_Piece> pieces;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final t = animation.value;
+    if (t <= 0 || t >= 1) return;
+
+    // اندفاع سريع يتباطأ بمقاومة الهواء، ثم سقوط هادئ
+    final burst = 1 - math.exp(-14 * t);
+    final reach = (size.height * 0.5).clamp(240.0, 560.0);
+    final drop = size.height * 0.62 * t;
+    final opacity = 1 - const Interval(0.6, 1).transform(t);
+    final paint = Paint();
+
+    for (final p in pieces) {
+      final distance = reach * p.power * burst;
+      final sway = math.sin(p.phase + t * 14) * 10 * t;
+      canvas
+        ..save()
+        ..translate(
+          size.width / 2 + math.cos(p.angle) * distance + sway,
+          size.height / 2 - math.sin(p.angle) * distance + drop * p.fall,
+        )
+        ..rotate(p.phase + p.spin * t)
+        ..scale(1, math.cos(p.phase + p.tumble * t));
+      paint.color = p.color.withValues(alpha: opacity);
+      final rect = Rect.fromCenter(
+        center: Offset.zero,
+        width: p.width,
+        height: p.round ? p.width : p.width * 0.6,
+      );
+      if (p.round) {
+        canvas.drawOval(rect, paint);
+      } else {
+        canvas.drawRect(rect, paint);
+      }
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ConfettiPainter old) => old.pieces != pieces;
 }

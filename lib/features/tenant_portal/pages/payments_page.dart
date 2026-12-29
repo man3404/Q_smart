@@ -93,7 +93,7 @@ class PaymentsPage extends StatelessWidget {
         ? (rawDue?.toString() ?? '')
         : ContractDates.bothCalendars(rawDue, due).primary;
 
-    return Container(
+    return FxFrame(radius: 16, child: Container(
       decoration: BoxDecoration(
         color: AppColors.whiteCard,
         borderRadius: BorderRadius.circular(16),
@@ -161,6 +161,6 @@ class PaymentsPage extends StatelessWidget {
           ),
         ],
       ),
-    );
+    ));
   }
 }

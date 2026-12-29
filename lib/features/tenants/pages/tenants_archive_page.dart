@@ -139,11 +139,9 @@ class TenantsArchivePage extends StatelessWidget {
 
               return FxAppear(
                 index: index,
-                child: Container(
-                margin: const EdgeInsets.only(
+                child: FxFrame(margin: const EdgeInsets.only(
                   bottom: 14,
-                ),
-
+                ), radius: 20, child: Container(
                 decoration: BoxDecoration(
                   color: const Color(0xFF12121A),
 
@@ -315,7 +313,7 @@ class TenantsArchivePage extends StatelessWidget {
                     ],
                   ),
                 ),
-              ));
+              )));
             },
           ));
         },

@@ -288,8 +288,9 @@ class _MaintenancePageState extends State<MaintenancePage> {
   // ─────────────────────────────────────────────
   Widget _featuredStrip(List<Professional> list) {
     return SizedBox(
-      height: 132,
+      height: 138,
       child: ListView.separated(
+        padding: const EdgeInsets.all(3), // حتى لا ينقص الإطار الملوّن
         scrollDirection: Axis.horizontal,
         itemCount: list.length,
         separatorBuilder: (_, __) => const SizedBox(width: 10),
@@ -338,7 +339,7 @@ class _MaintenancePageState extends State<MaintenancePage> {
   //  البانر العلوي
   // ─────────────────────────────────────────────
   Widget _hero() {
-    return Container(
+    return FxFrame(radius: 20, child: Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
@@ -382,7 +383,7 @@ class _MaintenancePageState extends State<MaintenancePage> {
           ),
         ],
       ),
-    );
+    ));
   }
 
   // ─────────────────────────────────────────────

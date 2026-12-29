@@ -134,10 +134,9 @@ class _DuePaymentsPageState extends State<DuePaymentsPage> {
 
                       String status = isPaid ? "مدفوع" : "مستحق";
 
-                      return Container(
-                        margin: const EdgeInsets.only(
+                      return FxFrame(margin: const EdgeInsets.only(
                           bottom: 18,
-                        ),
+                        ), radius: 28, child: Container(
                         padding: const EdgeInsets.all(18),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(28),
@@ -222,7 +221,7 @@ class _DuePaymentsPageState extends State<DuePaymentsPage> {
                             ),
                           ],
                         ),
-                      );
+                      ));
                     }).toList(),
                   ));
             },

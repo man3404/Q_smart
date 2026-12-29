@@ -209,7 +209,7 @@ class _PlansPageState extends State<PlansPage> {
   }
 
   Widget _currentCard(Plan plan, DateTime? end) {
-    return Container(
+    return FxFrame(radius: 20, child: Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppColors.navyDark,
@@ -243,7 +243,7 @@ class _PlansPageState extends State<PlansPage> {
           ),
         ],
       ),
-    );
+    ));
   }
 
   Widget _usageBar(String label, int? used, int? limit) {
@@ -335,7 +335,7 @@ class _PlansPageState extends State<PlansPage> {
   Widget _planCard(Plan p,
       {required bool isCurrent, required VoidCallback? onSubscribe}) {
     final saving = _period == 'yearly' ? p.yearlySaving : 0;
-    return Container(
+    return FxFrame(radius: 18, child: Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -396,7 +396,7 @@ class _PlansPageState extends State<PlansPage> {
             ),
         ],
       ),
-    );
+    ));
   }
 
   Widget _feature(String text) => Padding(

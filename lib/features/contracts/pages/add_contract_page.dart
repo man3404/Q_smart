@@ -635,7 +635,7 @@ class _AddContractPageState extends State<AddContractPage> {
       });
 
       if (mounted) {
-        Fx.success(context);
+        Fx.success(context, confetti: true);
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
             content: Text("تم تسكين المستأجر بنجاح"),
             backgroundColor: Colors.green));

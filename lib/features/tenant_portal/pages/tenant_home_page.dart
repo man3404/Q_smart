@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' hide Text;
 
+import 'package:q_smart/core/widgets/effects.dart';
 import 'package:q_smart/features/tenant_portal/pages/payments_page.dart';
 import 'package:q_smart/core/theme/app_colors.dart';
 import 'package:q_smart/core/l10n/l10n.dart';
@@ -39,7 +40,7 @@ class TenantHomePage extends StatelessWidget {
                 padding: const EdgeInsets.all(18),
                 children: [
                   // ─── بطاقة المستأجر ───
-                  Container(
+                  FxFrame(radius: 22, child: Container(
                     padding: const EdgeInsets.all(22),
                     decoration: BoxDecoration(
                       color: AppColors.navyDark,
@@ -100,7 +101,7 @@ class TenantHomePage extends StatelessWidget {
                           ),
                       ],
                     ),
-                  ),
+                  )),
                   const SizedBox(height: 16),
 
                   SizedBox(
@@ -171,8 +172,7 @@ class TenantHomePage extends StatelessWidget {
   }
 
   Widget _section(String title, List<_Item> items) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
+    return FxFrame(margin: const EdgeInsets.only(bottom: 16), radius: 18, child: Container(
       decoration: BoxDecoration(
         color: AppColors.whiteCard,
         borderRadius: BorderRadius.circular(18),
@@ -207,7 +207,7 @@ class TenantHomePage extends StatelessWidget {
           ],
         ],
       ),
-    );
+    ));
   }
 }
 

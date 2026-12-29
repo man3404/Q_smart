@@ -697,6 +697,7 @@ class PortalCard extends StatefulWidget {
     this.borderWidth = 1.2,
     this.shadow = true,
     this.color = Colors.white,
+    this.frame = true,
   });
 
   final Widget child;
@@ -707,6 +708,9 @@ class PortalCard extends StatefulWidget {
   final double borderWidth;
   final bool shadow;
   final Color color;
+
+  /// إطار ملوّن متحرك حول البطاقة
+  final bool frame;
 
   @override
   State<PortalCard> createState() => _PortalCardState();
@@ -721,7 +725,7 @@ class _PortalCardState extends State<PortalCard> {
     final active = widget.onTap != null && (_hover || _pressed);
     final radius = BorderRadius.circular(widget.radius);
     return FxPress(
-      builder: (context, onPressed) => AnimatedContainer(
+      builder: (context, onPressed) => _frame(AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         decoration: BoxDecoration(
           color: active ? AppColors.tileHoverBg : widget.color,
@@ -753,9 +757,17 @@ class _PortalCardState extends State<PortalCard> {
             child: Padding(padding: widget.padding, child: widget.child),
           ),
         ),
-      ),
+      )),
     );
   }
+
+  Widget _frame(Widget card) => widget.frame
+      ? FxFrame(
+          radius: widget.radius,
+          interactive: widget.onTap != null,
+          child: card,
+        )
+      : card;
 }
 
 /// بطاقة اختيار نوع الدخول (صفحة الترحيب)

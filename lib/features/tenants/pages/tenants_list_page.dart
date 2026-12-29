@@ -609,8 +609,7 @@ class _TenantsListPageState extends State<TenantsListPage> {
     final dueDate = (t['dueDate'] ?? '-').toString();
     final days = (t['days'] ?? 0) as int;
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 14),
+    return FxFrame(margin: const EdgeInsets.only(bottom: 14), radius: 22, interactive: true, child: Container(
       decoration: BoxDecoration(
         color: _C.whiteCard,
         borderRadius: BorderRadius.circular(22),
@@ -756,7 +755,7 @@ class _TenantsListPageState extends State<TenantsListPage> {
           ],
         ),
       ),
-    );
+    ));
   }
 
   Widget _infoRow(IconData icon, String text) {

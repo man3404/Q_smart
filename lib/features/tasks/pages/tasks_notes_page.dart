@@ -687,7 +687,7 @@ class _NoteCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
+    return FxFrame(radius: 16, interactive: true, child: Material(
       color: note.color,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
@@ -743,6 +743,6 @@ class _NoteCard extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }
